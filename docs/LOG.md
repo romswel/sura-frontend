@@ -12,6 +12,9 @@ Newest on top. 3–8 lines per entry: what changed, what was checked, what's sti
      would have been sent without the review step. Fixed with keys + last-step-only submit.
 - New `test/driver.test.ts` (API through postgres.js over a socket) reproduced bug 1 before the
   fix; the e2e inquiry test now fails without fix 2. Both pass now.
+- Deployed and pushed; production browser run (public pages, real sign-up through the wizard,
+  chat, account pages) had no failed requests or console errors. Test data removed. Posted
+  "Small fixes after launch" (v1.0.1).
 
 ## 2026-12-01 · v1.0 released
 

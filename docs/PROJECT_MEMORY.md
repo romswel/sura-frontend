@@ -40,15 +40,17 @@ Signed-in area `/app`:
 
 ## Live status
 
-- Website on Cloudflare Pages: https://sura-frontend-3wf.pages.dev (v1.0 pushed 2026-12-01;
+- Website on Cloudflare Pages: https://sura-frontend-3wf.pages.dev (v1.0.1 live 2026-12-01;
   `/api` reaches the Worker through the `API` service binding in `wrangler.toml`).
-- API on Cloudflare Workers: https://sura-backend.reedleylopez.workers.dev (v1.0 deployed
+- API on Cloudflare Workers: https://sura-backend.reedleylopez.workers.dev (v1.0.1 deployed
   2026-12-01). Secrets set: `DATABASE_URL`, `VAULT_KEY`, `SETUP_TOKEN`. Pushing main also
   redeploys through Workers Builds.
 - Owner account: not created yet. Open `/setup` with the `SETUP_TOKEN` from
   `sura-backend/.env`, then delete that secret (`npx wrangler secret delete SETUP_TOKEN`).
-- Updates page: "Sura is open" (announcement, pinned) and "Version 1.0: the new Sura" (full
-  changelog, from `sura-backend/updates/2026-12-01-v1.0.json`).
+- Updates page: "Sura is open" (announcement, pinned), "Version 1.0: the new Sura" (full
+  changelog) and "Small fixes after launch" (v1.0.1). Sources in `sura-backend/updates/`.
+- Sign-ups are limited to 8 per hour per address. Live testing from one computer hits it fast;
+  clear `rate_limits` after cleaning up `live-check-` data.
 - Database: **Supabase (Postgres 17)**, project `kftkfcnofwnyfjvucmgi`, region ap-northeast-1
   (Tokyo), Transaction pooler. Keys and `DATABASE_URL` are in `sura-backend/.env` (ignored by
   Git). **Tables created 2026-12-01** (migrations 0001, 0002): 32 tables, RLS on for all, no
