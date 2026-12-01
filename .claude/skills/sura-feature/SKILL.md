@@ -56,6 +56,7 @@ Rules:
   Not allowed = `notFound` (don't reveal it exists), wrong role on a known page = `forbidden`.
 - SQL: `?` in order, or `?1 ?2` numbered (don't mix). Cast params Postgres can't type:
   `?1::text IS NULL`. Lists: `id IN ${IN_LIST}` with `JSON.stringify(ids)` (`IN_IDS` for numbers).
+  Never write `?::jsonb` yourself (see sura-backend/CLAUDE.md, "Things that bite").
   `ILIKE` for search. Upserts: `ON CONFLICT ... DO UPDATE/NOTHING`.
 - Shape rows for the browser in `lib/shape.ts` (camelCase), mirror in frontend `src/lib/types.ts`.
 - Sensitive actions → `audit(c, 'thing.deleted', { type: 'thing', id })`. Things people should
@@ -76,7 +77,9 @@ test('client can add a thing to their own project only', async () => {
 })
 ```
 
-Always test the permission wall, not just the happy path. `npm run check`.
+Always test the permission wall, not just the happy path. If the route uses new SQL shapes
+(lists, JSON, transactions, many queries at once), also call it from `test/driver.test.ts`,
+which goes through the production driver. `npm run check`.
 
 ## 4. Frontend
 
@@ -87,7 +90,8 @@ Always test the permission wall, not just the happy path. `npm run check`.
   `toast(errorText(err), 'bad')`. Field errors: `err instanceof ApiError && err.field`.
 - Anything destructive: `if (!(await confirm({ title, confirm: 'Delete', danger: true }))) return`.
 - Long typing (messages, notes, posts): `useDraft('key.' + id, '')`, call `draft.clear()` on send.
-- Forms in a `Dialog` with Cancel + primary action in `footer`. Empty lists use `Empty` with the
+- Forms in a `Dialog` with Cancel + primary action in `footer`. Multi-step forms: separate
+  `key`s on the Next and Send buttons (see "Things that bite" in CLAUDE.md). Empty lists use `Empty` with the
   next step.
 - New portal page: add the route in `src/app/Portal.tsx` (wrap with `<Need role="…">`), a nav item
   in `navFor()`, and an entry in `CommandPalette.tsx`.

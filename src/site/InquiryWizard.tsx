@@ -133,6 +133,8 @@ export function InquiryWizard({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    // Only the last step sends. Enter in a field on an earlier step just moves on.
+    if (step < STEPS.length - 1) return next()
     if (!check(0) || !check(3)) return setStep(!d.businessName.trim() ? 0 : 3)
     setBusy(true)
     setErrors({})
@@ -507,13 +509,15 @@ export function InquiryWizard({
         ) : (
           <span />
         )}
+        {/* Different keys on purpose: if React reused one button and flipped it from "button" to
+            "submit" during the click on Next, the browser would submit the form on that click. */}
         {step < STEPS.length - 1 ? (
-          <button type="button" className="btn btn-primary" onClick={next}>
+          <button key="next" type="button" className="btn btn-primary" onClick={next}>
             Next
             <Icon name="arrow-right" size={16} />
           </button>
         ) : (
-          <button type="submit" className="btn btn-primary" disabled={busy || closed}>
+          <button key="send" type="submit" className="btn btn-primary" disabled={busy || closed}>
             {busy ? 'Sending…' : user ? 'Send inquiry' : 'Create account and send'}
           </button>
         )}

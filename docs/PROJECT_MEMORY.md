@@ -60,7 +60,8 @@ Signed-in area `/app`:
 
 ## Checks that passed (2026-12-01)
 
-- Backend `npm run check`: types (Node + Workers) and 30 API tests on real Postgres (PGlite).
+- Backend `npm run check`: types (Node + Workers) and 31 API tests on real Postgres (PGlite),
+  one of them through the production driver (postgres.js over a socket).
 - Backend `wrangler deploy --dry-run` bundles (≈72 KB gzipped).
 - Frontend `npm run check` (lint, types, build) and `npm run test:e2e`: 8 Playwright journeys.
 - Screens checked by hand at 1440, 390 and 320 wide, dark and light, as every role.

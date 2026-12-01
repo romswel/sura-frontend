@@ -81,6 +81,10 @@ test('theme choice sticks across pages and reloads', async ({ page }) => {
 
 test('a new visitor signs up through the inquiry and lands in their chat', async ({ page }) => {
   const id = unique()
+  let sends = 0
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && /\/api\/(auth\/register|inquiries)$/.test(r.url())) sends++
+  })
   await page.goto('/contact?template=stall')
   await page.getByLabel('Business name').fill(`Shop ${id}`)
   await page.getByRole('button', { name: 'Next' }).click()
@@ -97,6 +101,11 @@ test('a new visitor signs up through the inquiry and lands in their chat', async
     .getByLabel('Tell us about your project')
     .fill('We sell bags online through Facebook and want our own store.')
   await page.getByRole('button', { name: 'Next' }).click()
+  // Reaching the last step must not send anything (a reused button once submitted the form here).
+  await expect(page.getByRole('button', { name: 'Create account and send' })).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(page.getByText('Name is required.')).toHaveCount(0)
+  expect(sends).toBe(0)
   await page.getByLabel('Your name').fill('Rina Test')
   await page.getByLabel('Email').fill(`rina-${id}@example.test`)
   await page.getByLabel('Choose a password').fill(PASSWORD)

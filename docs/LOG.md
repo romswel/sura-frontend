@@ -2,6 +2,17 @@
 
 Newest on top. 3–8 lines per entry: what changed, what was checked, what's still open.
 
+## 2026-12-01 · Fixes found on the live site (v1.0.1)
+
+- Live browser check found two bugs the local tests missed:
+  1. Opening a chat's details returned 500 on Supabase: list parameters cast `?::jsonb` were
+     JSON-encoded twice by postgres.js. Fixed in `IN_LIST`/`IN_IDS` (cast through text).
+  2. Clicking Next on the Budget step submitted the inquiry form (React reused the button and
+     flipped it to type=submit). Showed "Name is required" early; a signed-in client's inquiry
+     would have been sent without the review step. Fixed with keys + last-step-only submit.
+- New `test/driver.test.ts` (API through postgres.js over a socket) reproduced bug 1 before the
+  fix; the e2e inquiry test now fails without fix 2. Both pass now.
+
 ## 2026-12-01 · v1.0 released
 
 - Review before release fixed: clients no longer get team emails in a project's People list;

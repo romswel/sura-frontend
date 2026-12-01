@@ -80,5 +80,9 @@ Local practice logins after `cd ../sura-backend && npm run demo`: `owner`, `admi
   with `CI=1` so nothing waits on a prompt.
 - `wrangler.toml` here is the Pages config (build output + the `API` service binding to the
   `sura-backend` Worker). Pages reads it on every build.
+- In a form, never let one button turn into another (e.g. "Next" → "Send") in the same spot
+  without different `key`s. React reuses the element, flips `type` to "submit" mid-click, and
+  the browser submits the form on that click. Give each a `key`, and have `onSubmit` ignore
+  submits before the last step.
 - Theme switches talk to each other through a `sura:theme` window event; a new switch must use
   `useTheme()` so it stays in sync.
