@@ -73,6 +73,8 @@ test('theme choice sticks across pages and reloads', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.locator('footer').getByRole('radio', { name: 'Light' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  // The header switch follows the footer one straight away.
+  await expect(page.getByRole('button', { name: /^Theme: Light/ })).toBeVisible()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })

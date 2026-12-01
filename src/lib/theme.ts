@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 
 export type ThemeChoice = 'dark' | 'light' | 'system'
 const KEY = 'sura.theme'
+const EVENT = 'sura:theme'
 
 const read = (): ThemeChoice => {
   try {
@@ -35,11 +36,16 @@ export function useTheme() {
     m.addEventListener('change', fn)
     return () => m.removeEventListener('change', fn)
   }, [choice])
-  // Keep tabs in sync.
+  // Keep every theme switch on the page (header, footer, settings) and other tabs in sync.
   useEffect(() => {
-    const fn = (e: StorageEvent) => e.key === KEY && setChoice(read())
-    window.addEventListener('storage', fn)
-    return () => window.removeEventListener('storage', fn)
+    const fromStorage = (e: StorageEvent) => e.key === KEY && setChoice(read())
+    const fromPage = (e: Event) => setChoice((e as CustomEvent<ThemeChoice>).detail)
+    window.addEventListener('storage', fromStorage)
+    window.addEventListener(EVENT, fromPage)
+    return () => {
+      window.removeEventListener('storage', fromStorage)
+      window.removeEventListener(EVENT, fromPage)
+    }
   }, [])
   const set = (next: ThemeChoice) => {
     try {
@@ -48,6 +54,7 @@ export function useTheme() {
       /* private mode: still works for this visit */
     }
     setChoice(next)
+    window.dispatchEvent(new CustomEvent(EVENT, { detail: next }))
   }
   return [choice, set] as const
 }

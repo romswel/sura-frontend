@@ -167,6 +167,12 @@ export function InquiryWizard({
         phone: d.phone || undefined,
       })
       draft.clear()
+      // A visitor who signed up here typed into the "guest" draft; don't leave it on this device.
+      try {
+        localStorage.removeItem('sura.draft.inquiry.guest')
+      } catch {
+        /* ignore */
+      }
       setD(EMPTY)
       onSent(res.inquiry)
     } catch (err) {

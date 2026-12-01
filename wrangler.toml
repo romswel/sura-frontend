@@ -1,0 +1,10 @@
+# Cloudflare Pages settings for the website. Pages reads this file on every build, so the
+# connection to the API lives in Git instead of the dashboard.
+name = "sura-frontend"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-16"
+
+# /api/* is forwarded to the API Worker through this binding (see functions/api/[[path]].ts).
+[[services]]
+binding = "API"
+service = "sura-backend"

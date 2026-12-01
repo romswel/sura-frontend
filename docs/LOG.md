@@ -2,6 +2,16 @@
 
 Newest on top. 3–8 lines per entry: what changed, what was checked, what's still open.
 
+## 2026-12-01 · v1.0 released
+
+- Review before release fixed: clients no longer get team emails in a project's People list;
+  reviews only after launch (server-side); theme switches stay in sync; the guest inquiry draft
+  is removed after sign-up; bell menu fits 320px phones; cross-spawn advisory fixed (dev dep).
+- Worker deployed with secrets; Pages `wrangler.toml` adds the `API` service binding.
+- Live checks passed on the Worker (health, DB, sign-up, repeated sign-in, signed-in calls).
+- Updates post "Version 1.0: the new Sura" published with `npm run post-update`.
+- Both repos pushed to main.
+
 ## 2026-12-01 · Supabase connected, tables created
 
 - Owners added the database password to `sura-backend/.env`. Connected (Postgres 17, Tokyo).

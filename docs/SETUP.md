@@ -57,12 +57,9 @@ dashboard and add its binding to `wrangler.jsonc` (example in the file comments)
 
 ### 3. Cloudflare Pages (website)
 
-The Pages project already builds from GitHub (`npm run build`, output `dist`). In Pages →
-Settings:
-
-- **Bindings → Service binding**: name `API`, service `sura-backend`. (Or a variable
-  `API_ORIGIN` = the Worker address, if bindings aren't available.)
-- Redeploy. `https://<site>/api/health` should now answer through the website.
+The Pages project builds from GitHub (`npm run build`, output `dist`). `wrangler.toml` in the
+frontend repo already adds the `API` service binding to the `sura-backend` Worker, so pushing
+is enough. `https://<site>/api/health` should answer through the website.
 - If you add a custom domain later, add it to `APP_ORIGINS` in `sura-backend/wrangler.jsonc` and
   deploy the Worker again.
 

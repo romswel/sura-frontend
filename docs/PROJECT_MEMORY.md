@@ -40,9 +40,15 @@ Signed-in area `/app`:
 
 ## Live status
 
-- Website on Cloudflare Pages: https://sura-frontend-3wf.pages.dev (still the OLD version until
-  this release is pushed).
-- API on Cloudflare Workers: **not deployed yet**. Needs `wrangler login` by an owner.
+- Website on Cloudflare Pages: https://sura-frontend-3wf.pages.dev (v1.0 pushed 2026-12-01;
+  `/api` reaches the Worker through the `API` service binding in `wrangler.toml`).
+- API on Cloudflare Workers: https://sura-backend.reedleylopez.workers.dev (v1.0 deployed
+  2026-12-01). Secrets set: `DATABASE_URL`, `VAULT_KEY`, `SETUP_TOKEN`. Pushing main also
+  redeploys through Workers Builds.
+- Owner account: not created yet. Open `/setup` with the `SETUP_TOKEN` from
+  `sura-backend/.env`, then delete that secret (`npx wrangler secret delete SETUP_TOKEN`).
+- Updates page: "Sura is open" (announcement, pinned) and "Version 1.0: the new Sura" (full
+  changelog, from `sura-backend/updates/2026-12-01-v1.0.json`).
 - Database: **Supabase (Postgres 17)**, project `kftkfcnofwnyfjvucmgi`, region ap-northeast-1
   (Tokyo), Transaction pooler. Keys and `DATABASE_URL` are in `sura-backend/.env` (ignored by
   Git). **Tables created 2026-12-01** (migrations 0001, 0002): 32 tables, RLS on for all, no
@@ -59,13 +65,15 @@ Signed-in area `/app`:
 - Frontend `npm run check` (lint, types, build) and `npm run test:e2e`: 8 Playwright journeys.
 - Screens checked by hand at 1440, 390 and 320 wide, dark and light, as every role.
 - Live Supabase: connection, migrations, lockdown and a full write flow (2026-12-01).
-- Not checked: a real Cloudflare deploy, real phones.
+- Live Worker: health, DB reads, sign-up, 6 sign-ins in a row (PBKDF2 fits the free CPU limit),
+  signed-in calls; secure HttpOnly cookie confirmed. Test account deleted.
+- Not checked: real phones.
 
 ## Next
 
-1. Owners: run `npx wrangler login` in sura-backend, then deploy the API (steps in `SETUP.md`),
-   add the Pages service binding `API`, push the frontend. Create the owner account at
-   `/setup`, then delete `SETUP_TOKEN`. Consider Hyperdrive for faster DB connections.
+1. Owners: create the owner account at `/setup`, then delete `SETUP_TOKEN`. Invite the
+   co-owner as admin from Team. Consider Hyperdrive for faster DB connections (each request
+   opens a new DB connection now; ~0.5–1.5 s per page from the Philippines).
 2. Fill in contacts, About story, team profiles, prices (template price notes) if wanted.
 3. File uploads via Supabase Storage (project files, chat attachments, template images).
 4. Email notifications (needs a free email provider).

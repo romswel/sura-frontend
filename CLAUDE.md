@@ -76,3 +76,9 @@ Local practice logins after `cd ../sura-backend && npm run demo`: `owner`, `admi
 - Chat polls `?since=<rev>` every 3s and merges by message id; the server looks back a few revs on
   purpose. Badges come from one `/api/pulse` call every 20s.
 - `vite preview` must bind `127.0.0.1` on Windows or Playwright waits forever.
+- This repo has no wrangler. Run Cloudflare commands from `../sura-backend` (`npx wrangler …`),
+  with `CI=1` so nothing waits on a prompt.
+- `wrangler.toml` here is the Pages config (build output + the `API` service binding to the
+  `sura-backend` Worker). Pages reads it on every build.
+- Theme switches talk to each other through a `sura:theme` window event; a new switch must use
+  `useTheme()` so it stays in sync.

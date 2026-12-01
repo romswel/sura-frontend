@@ -28,15 +28,28 @@ cd sura-frontend && npm run check && npm run test:e2e
 1. **Database first** if there's a new migration: `cd sura-backend && npm run db:migrate`
    (uses `DATABASE_URL` from `.env` = live Supabase). Migrations must be backward compatible with
    the code that's currently live (add columns/tables; don't drop or rename in the same release).
-2. **API**: `npm run deploy` in sura-backend, then `curl https://<worker>/api/health`.
-3. **Website**: `git push` sura-frontend main → Cloudflare Pages builds it. Push sura-backend
-   main too (keeps GitHub in sync; deploy is the wrangler step).
+2. **API**: `npm run deploy` in sura-backend (run wrangler from sura-backend; the frontend repo
+   has no wrangler and `npx` hangs asking to install it). Worker:
+   https://sura-backend.reedleylopez.workers.dev. For about a minute some requests still hit the
+   old version (fast 404s with the old wording); wait until 20/20 calls answer new before
+   judging. Pushing sura-backend main also redeploys through Cloudflare Workers Builds (it runs
+   `npm run build` = Worker type check), so keep that script.
+3. **Website**: `git push` sura-frontend main → Cloudflare Pages builds it. `wrangler.toml` in
+   the frontend holds the Pages settings, including the `API` service binding; the dashboard
+   can't override those.
 4. Check the live site: home, templates, sign in, one portal page, `/api/health` through the site.
+5. Live testing with throwaway data: names/emails starting `live-check-`, delete afterwards
+   (users, audit_log rows for them, owned conversations, rate_limits).
 
 ## 4. Updates post
 
-Every user-visible release: Website content → Updates page → New post (kind Update, version
-number, plain list of what's new and what still doesn't work). See `sura-writing`.
+Every user-visible release gets a post (kind Update, version number, plain list of what's new
+and what still doesn't work; see `sura-writing`). Two ways:
+
+- In the app: Website content → Updates page → New post.
+- From the repo: write `sura-backend/updates/<date>-v<version>.json` (slug, kind, version,
+  title, summary, body, pinned), then `npm run post-update -- updates/<file>.json` (dry run) and
+  again with `--yes`. Same slug updates the existing post. Keeps a copy of every post in Git.
 
 ## 5. Brain
 
