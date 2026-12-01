@@ -8,13 +8,24 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: sura-frontend
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+        with:
+          path: sura-frontend
+      # Browser tests run against the real API, so check it out next to this repo.
+      - uses: actions/checkout@v4
+        with:
+          repository: romswel/sura-backend
+          path: sura-backend
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+      - run: npm ci
+        working-directory: sura-backend
       - run: npm ci
       - run: npm run check
       - run: npx playwright install --with-deps chromium

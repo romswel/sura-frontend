@@ -1,64 +1,72 @@
-﻿# Sura design and interaction system
+﻿# Sura design system
 
-Current implementation: 2026-11-17. The owner delegated the rebuild after rejecting the initial generic execution. Research supplies context; this document describes the resulting system.
+The look: dark, grey and white. Quiet surfaces, thin lines, big confident headings, small mono
+labels. Color only where it means something (status, template previews). Dark is the default;
+light and "match device" are one click away.
+
+## Tokens (`src/styles/tokens.css`)
+
+Never write a hex color outside `tokens.css` (template previews are the one exception: they use
+the template's own palette). Use these:
+
+| Token | Dark | Light | Use |
+| --- | --- | --- | --- |
+| `--bg` / `--bg-soft` | #0c0d0e / #101113 | #f4f4f1 / #efefeb | page, sidebars, inputs |
+| `--surface` / `--surface-2` / `--raised` | #141517 / #191a1d / #202124 | #fff / #fafaf8 / #ecece8 | cards, card footers, popovers |
+| `--line` / `--line-2` / `--line-3` | 7.5% / 13% / 22% white | 8% / 14% / 24% ink | borders, from faint to strong |
+| `--text` / `--text-2` / `--text-3` | #ecece8 / #a2a4a5 / #6c6f71 | #111213 / #56595b / #8a8d8f | main, secondary, hints |
+| `--primary` / `--on-primary` | near-white / near-black | near-black / near-white | the one main button |
+| `--ok` `--warn` `--bad` `--info` (+ `-bg`) | muted green/amber/red/blue | darker versions | status only |
+| `--r-sm` `--r` `--r-lg` `--r-xl` | 8 / 12 / 18 / 26px | | radii |
+| `--fast` `--mid` | 140ms / 240ms | | motion |
+
+Font: Manrope (local file), mono labels use the system mono stack. Headings 600–650 weight with
+tight letter-spacing. Body 15px, inputs 16px on phones (stops iOS zoom).
+
+## Building blocks (`src/ui/`)
+
+Always build new screens from these so everything matches:
+
+- Buttons: `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-danger`, `.btn-sm`, `.btn-lg`,
+  `.icon-btn`. One primary button per area.
+- Forms: `Input`, `Password`, `TextArea`, `Select`, `Chips` (multi-pick + custom), `Field`.
+  Errors show under the field (`error` prop gets the API's `field`).
+- `Dialog` (native dialog, bottom sheet on phones) and `useFeedback()` → `toast()` and
+  `confirm()`. Confirm before deleting, removing people, sending to a client, signing out.
+- `Status` pill (all status words and colors live in `STATUS_LABEL`/`STATUS_TONE` in `bits.tsx`),
+  `Avatar` (tone 0–7 + online dot), `Empty`, `Spinner`, `Problem`, `Loaded` (loading → error →
+  content), `Tabs`, `Segmented`, `Progress`, `Stars`, `PageHead`, `Back`, `CopyButton`.
+- Layout classes: `.card .card-pad .card-head .card-body`, `.list .list-item`, `.table`,
+  `.two-col`, `.form-grid` (`.span-2`), `.toolbar`, `.stack(-sm/-lg)`, `.row(-between)`.
+
+## Page patterns
+
+- **Public page:** `.wrap.page` → `.page-hero` (kicker, `display-sm` h1, `section-lead`) → sections
+  with `SectionHead` (index "01 /", kicker, title) → a `.cta-band` near the end.
+- **Portal page:** `.app-page` → `PageHead` (title, one-line explanation, actions) → `.toolbar`
+  (search + `Segmented`) → content in `.card`s → `Empty` with a next step when there's nothing.
+- **Detail page:** `Back` link → header with kicker + h1 + status row → `Tabs` → `.two-col`
+  (main + sticky side card for the action).
+- **Empty states** always say what will appear and offer the next action.
+- **Phones:** portal gets a bottom tab bar and drawer; chat goes full screen; dialogs become
+  sheets; tables scroll sideways inside `.table-wrap`, never the page.
+
+## Template previews (`src/ui/TemplatePreview.tsx`, `src/styles/preview.css`)
+
+Six layouts: `shop`, `menu`, `booking`, `service`, `portfolio`, `landing`. Each draws a full mini
+site from the template's palette (`bg`, `surface`, `text`, `accent`) and font (`sans`, `serif`,
+`mono`). Sizes use `calc(var(--u) * N)` where `--u` is one design pixel of a 1200px (desktop),
+820px (tablet) or 390px (phone) frame. To add a layout: write a component in `TemplatePreview.tsx`,
+add it to `LAYOUTS` and `LAYOUT_OPTIONS`, add its CSS with `--u` sizes, and add the value to the
+`layout` check in the API (`admin.ts` `LAYOUTS`).
+
+## Motion and access
+
+Page blocks rise in (240ms), dialogs and toasts too; everything turns off with reduced motion.
+Visible focus on everything, skip links, labels on every input, `aria-label` on icon buttons,
+Escape closes dialogs and menus. Check new screens at 1440, 390 and 320 wide in both themes.
 
 ## Identity
 
-Sura is an independent two-person web team building websites, online shops, and useful web apps. The opening line is “Your business. Built for the web.” Explain the offer, show useful work, and help a visitor make a plan.
-
-Preserve the original geometric S mark in public/sura-mark.svg and src/components/Brand.tsx. Keep Sura independent of its references. Do not imply registered trademarks, a large agency, clients, metrics, or results that have not been supplied.
-
-## Materials, typography, and themes
-
-- Dark defaults: canvas #151617, surface #1c1e1f, raised #232526, text #f1f1ec, secondary #a4aaa9. Light uses #f7f7f3, white surfaces, dark ink, and readable gray text.
-- Semantic colors live in src/styles.css. Keep controls, focus, fields, borders, dialogs, and messages consistent across both themes.
-- Manrope variable is served locally with its license and system-sans fallback. No external font request. Asset provenance is in docs/ASSETS.md.
-- Headings respond to width. Keep instructions and meaningful copy readable; microtype carries only secondary context.
-- Use aligned edges, restrained radii, borders, and subtle depth. Native dialogs use a quiet blurred backdrop. Reduced motion disables transitions/entrances.
-- Concept palettes and typography remain scoped to their business surface.
-
-## Page composition
-
-The home progresses through offer → interactive examples → services → process → people → FAQ → brief.
-
-- The hero workbench switches three concepts and opens the actual demo. No fake browser chrome or activity feed.
-- The gallery has original compositions and category filters. Distinct concepts solve different visitor tasks.
-- Services expand into scope details and prefill the planner.
-- Process navigation reveals the relevant work/deliverables, without fabricated client activity.
-- The two-person story explains direct collaboration without invented names, portraits, or client history.
-- Contacts remain blank until the owners supply them. Prepared briefs are not submitted.
-
-## Concepts and asset honesty
-
-All four businesses, stories, and products are fictional concepts. The generated photographs are illustrative, not client deliveries.
-
-- Offday Objects: browse/search/filter, save favorites within the open preview, inspect a product.
-- Morrow Coffee: explore a categorized sample menu.
-- Forma Studio: open the project story or approach.
-- Alex Morgan: browse concept work and its stories.
-
-Keep disclaimers clear. Do not imply checkout, booking, products for sale, actual locations, or opening hours. “Use this direction” transfers relevant context into Sura's brief.
-
-## Project planning
-
-The brief and public project desk are functional browser tools, not authenticated team software.
-
-Preserve typed context across service/concept choices and in-app navigation. Saving is explicit. Show restoration, unsaved state, errors, and clear/export choices honestly. Validate stored data and retention. Do not silently turn local drafts into server records.
-
-Checklist steps have clear statuses, mobile-friendly controls, progress, search/filter, and remove/Undo. Clearing the whole project confirms first. Preserve clipboard/download fallbacks and literal-text fidelity.
-
-Team sign-in, shared files, CRM, submission, payments, and client access require actual backend dependencies before being presented as available.
-
-## Interaction and accessibility
-
-- Use native links, buttons, labels, validation, details, and dialog behavior. Each label describes a real action.
-- Keyboard access, visible focus, skip-link focus, Escape, and dialog focus restoration are part of the system.
-- Mobile navigation must work. Keep phone inputs at 16px, contain dialogs, wrap long text, and prevent page overflow.
-- Support both themes and reduced motion. Do not depend only on hover, color, dragging, or animation.
-- Keep saving, sending, delivery, publication, and local preparation distinct.
-
-## Verification
-
-Run npm run check and relevant Playwright journeys for app changes. Material UI work requires desktop/narrow-mobile inspection, including 320px, in both themes.
-
-The rebuild has local lint/type/build, browser behavior checks, and inspected screenshots. Real accounts/devices, delivery, and deployed Cloudflare behavior need separate evidence.
+The S mark (two stacked slabs) is in `src/ui/Brand.tsx` and `public/sura-mark.svg`. Wordmark is
+lowercase "sura". Don't copy other brands' look or wording; take features, not style.

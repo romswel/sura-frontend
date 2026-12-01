@@ -1,9 +1,10 @@
-Describe the problem and the resulting behavior.
+What changed and why, in plain words.
 
-Validation performed:
+Checked:
 
 - [ ] `npm run check`
-- [ ] Relevant desktop/mobile interactions checked
-- [ ] Shared memory updated if current facts or decisions changed
+- [ ] `npm run test:e2e` (if a journey changed)
+- [ ] Looked at it on phone and desktop width, dark and light
+- [ ] `docs/PROJECT_MEMORY.md` / `docs/LOG.md` updated
 
-Mention any provider, delivery, or deployment verification that remains incomplete.
+Not checked yet (live database, deploy, real phones…):

@@ -1,0 +1,517 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
+import { useAuth } from '../lib/auth'
+import { ApiError, post, errorText } from '../lib/api'
+import { useDraft, useLoad } from '../lib/hooks'
+import type { Inquiry, Template, User } from '../lib/types'
+import { Chips, Input, Password, Select, TextArea } from '../ui/bits'
+import { Icon } from '../ui/Icon'
+import { TemplatePreview } from '../ui/TemplatePreview'
+import { useSite } from './Layout'
+
+// The project inquiry, step by step. Used on /contact (with sign-up at the end for new people)
+// and inside the account at /app/inquiries/new. What people type is kept as a draft.
+
+const KINDS = ['Info website', 'Online store', 'Menu', 'Booking', 'Portfolio', 'Something else']
+const TYPES = [
+  'Food & Drink',
+  'Retail',
+  'Beauty & Wellness',
+  'Services',
+  'Health',
+  'Hospitality',
+  'Education',
+  'Creative',
+  'Other',
+]
+const PAGES = [
+  'Home',
+  'About',
+  'Services',
+  'Products',
+  'Menu',
+  'Gallery',
+  'Booking',
+  'Contact',
+  'FAQ',
+  'Blog',
+]
+const FEATURES = [
+  'Contact form',
+  'Click to call',
+  'Map and directions',
+  'Online ordering',
+  'Booking requests',
+  'Product search',
+  'Photo gallery',
+  'Reviews section',
+  'Chat button',
+  'Online payment',
+  'Member login',
+  'Multiple languages',
+]
+const STYLES = ['Clean', 'Warm', 'Bold', 'Elegant', 'Playful', 'Minimal', 'Dark']
+const STEPS = ['Business', 'Website', 'Look', 'Budget', 'Send']
+
+interface Draft {
+  businessName: string
+  businessType: string
+  websiteKind: string
+  templateId: string
+  pages: string[]
+  features: string[]
+  style: string[]
+  colors: string[]
+  references: string
+  notes: string
+  budget: string
+  timeline: string
+  details: string
+  phone: string
+}
+
+const EMPTY: Draft = {
+  businessName: '',
+  businessType: '',
+  websiteKind: '',
+  templateId: '',
+  pages: ['Home', 'Contact'],
+  features: [],
+  style: [],
+  colors: [],
+  references: '',
+  notes: '',
+  budget: '',
+  timeline: '',
+  details: '',
+  phone: '',
+}
+
+export function InquiryWizard({
+  templateSlug,
+  onSent,
+}: {
+  templateSlug?: string | null
+  onSent: (inquiry: Inquiry) => void
+}) {
+  const { user, setUser } = useAuth()
+  const { settings } = useSite()
+  const templates = useLoad<{ templates: Template[] }>('/public/templates').data?.templates ?? []
+  const [step, setStep] = useState(0)
+  const [d, setD, draft] = useDraft<Draft>(`inquiry.${user?.id ?? 'guest'}`, EMPTY)
+  const [account, setAccount] = useState({ name: '', email: '', password: '' })
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({})
+  const [busy, setBusy] = useState(false)
+
+  // A template picked on the store page wins over the draft.
+  useEffect(() => {
+    if (!templateSlug || !templates.length) return
+    const t = templates.find((x) => x.slug === templateSlug)
+    if (t && d.templateId !== t.id)
+      setD((old) => ({
+        ...old,
+        templateId: t.id,
+        businessType: old.businessType || (TYPES.includes(t.category) ? t.category : ''),
+        pages: [...new Set([...old.pages, ...t.pages])],
+        features: [...new Set([...old.features, ...t.features])],
+      }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templateSlug, templates.length])
+
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((old) => ({ ...old, [k]: v }))
+  const chosen = templates.find((t) => t.id === d.templateId)
+
+  const check = (s: number) => {
+    const e: Record<string, string> = {}
+    if (s === 0 && !d.businessName.trim()) e.businessName = 'What’s the name of your business?'
+    if (s === 3 && d.details.trim().length < 10) e.details = 'A sentence or two helps us a lot.'
+    setErrors(e)
+    return !Object.keys(e).length
+  }
+  const next = () => check(step) && setStep((s) => Math.min(s + 1, STEPS.length - 1))
+  const back = () => setStep((s) => Math.max(s - 1, 0))
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!check(0) || !check(3)) return setStep(!d.businessName.trim() ? 0 : 3)
+    setBusy(true)
+    setErrors({})
+    try {
+      if (!user) {
+        const res = await post<{ user: User }>('/auth/register', {
+          ...account,
+          company: d.businessName,
+          phone: d.phone || undefined,
+        })
+        setUser(res.user)
+      }
+      const res = await post<{ inquiry: Inquiry }>('/inquiries', {
+        businessName: d.businessName,
+        businessType: d.businessType || undefined,
+        websiteKind: d.websiteKind || undefined,
+        templateId: d.templateId || undefined,
+        pages: d.pages,
+        features: d.features,
+        design: {
+          style: d.style.join(', ') || undefined,
+          colors: d.colors,
+          references: d.references
+            .split(/\s*\n\s*|\s*,\s*/)
+            .filter(Boolean)
+            .slice(0, 5),
+          notes: d.notes || undefined,
+        },
+        budget: d.budget || undefined,
+        timeline: d.timeline || undefined,
+        details: d.details,
+        phone: d.phone || undefined,
+      })
+      draft.clear()
+      setD(EMPTY)
+      onSent(res.inquiry)
+    } catch (err) {
+      if (err instanceof ApiError && err.field) {
+        setErrors({ [err.field]: err.message })
+        if (['businessName'].includes(err.field)) setStep(0)
+        if (['details', 'budget', 'timeline'].includes(err.field)) setStep(3)
+      } else setErrors({ form: errorText(err) })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const closed = settings?.site.inquiriesOpen === false
+
+  return (
+    <form className="wizard card" onSubmit={submit} noValidate>
+      <ol className="wizard-steps" aria-label="Steps">
+        {STEPS.map((s, i) => (
+          <li key={s} className={i === step ? 'on' : i < step ? 'done' : ''}>
+            <button
+              type="button"
+              onClick={() => (i < step || check(step)) && setStep(i)}
+              aria-current={i === step ? 'step' : undefined}
+            >
+              <span className="wizard-dot">
+                {i < step ? <Icon name="check" size={13} /> : i + 1}
+              </span>
+              <span className="wizard-label">{s}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <div className="wizard-body">
+        {closed && (
+          <p className="form-note">
+            We’re not taking new projects at the moment. You can still send a quick question below.
+          </p>
+        )}
+        {draft.restored && step === 0 && d.businessName && (
+          <p className="form-note">We kept what you typed last time.</p>
+        )}
+
+        {step === 0 && (
+          <div className="stack">
+            <h2>Tell us about your business</h2>
+            <Input
+              label="Business name"
+              value={d.businessName}
+              onChange={(e) => set('businessName', e.target.value)}
+              error={errors.businessName}
+              autoFocus
+            />
+            <Select
+              label="Type of business"
+              value={d.businessType}
+              onChange={(e) => set('businessType', e.target.value)}
+              options={[{ value: '', label: 'Pick one' }, ...TYPES]}
+            />
+            <Input
+              label="Phone"
+              optional
+              type="tel"
+              value={d.phone}
+              onChange={(e) => set('phone', e.target.value)}
+              hint="Only if you’d like a call."
+            />
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="stack">
+            <h2>What kind of website?</h2>
+            <div className="field">
+              <span className="label">It’s mostly a…</span>
+              <Chips
+                options={KINDS}
+                value={d.websiteKind ? [d.websiteKind] : []}
+                onChange={(v) => set('websiteKind', v.filter((x) => x !== d.websiteKind)[0] ?? '')}
+              />
+            </div>
+            <div className="field">
+              <span className="label">
+                Start from a template <span className="optional">optional</span>
+              </span>
+              <div className="wizard-templates">
+                <button
+                  type="button"
+                  className={`wizard-tpl ${!d.templateId ? 'on' : ''}`}
+                  onClick={() => set('templateId', '')}
+                >
+                  <span className="wizard-tpl-none">
+                    <Icon name="edit" size={20} />
+                  </span>
+                  <span>No template</span>
+                </button>
+                {templates.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`wizard-tpl ${d.templateId === t.id ? 'on' : ''}`}
+                    onClick={() => set('templateId', t.id)}
+                    aria-pressed={d.templateId === t.id}
+                  >
+                    <span className="wizard-tpl-frame">
+                      <TemplatePreview template={t} />
+                    </span>
+                    <span>{t.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="field">
+              <span className="label">Pages you want</span>
+              <Chips
+                options={PAGES}
+                value={d.pages}
+                onChange={(v) => set('pages', v)}
+                allowCustom
+                placeholder="Another page"
+              />
+            </div>
+            <div className="field">
+              <span className="label">Features</span>
+              <Chips
+                options={FEATURES}
+                value={d.features}
+                onChange={(v) => set('features', v)}
+                allowCustom
+                placeholder="Something else"
+              />
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="stack">
+            <h2>How should it feel?</h2>
+            <div className="field">
+              <span className="label">Style</span>
+              <Chips options={STYLES} value={d.style} onChange={(v) => set('style', v)} />
+            </div>
+            <div className="field">
+              <span className="label">
+                Brand colors <span className="optional">optional, up to 4</span>
+              </span>
+              <div className="row">
+                {d.colors.map((c, i) => (
+                  <span key={i} className="color-pick">
+                    <input
+                      type="color"
+                      value={c}
+                      onChange={(e) =>
+                        set(
+                          'colors',
+                          d.colors.map((x, j) => (j === i ? e.target.value : x)),
+                        )
+                      }
+                      aria-label={`Color ${i + 1}`}
+                    />
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`Remove color ${i + 1}`}
+                      onClick={() =>
+                        set(
+                          'colors',
+                          d.colors.filter((_, j) => j !== i),
+                        )
+                      }
+                    >
+                      <Icon name="x" size={14} />
+                    </button>
+                  </span>
+                ))}
+                {d.colors.length < 4 && (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() =>
+                      set('colors', [...d.colors, chosen?.palette.accent ?? '#888888'])
+                    }
+                  >
+                    <Icon name="plus" size={14} />
+                    Add a color
+                  </button>
+                )}
+              </div>
+            </div>
+            <TextArea
+              label="Websites you like"
+              optional
+              rows={2}
+              value={d.references}
+              onChange={(e) => set('references', e.target.value)}
+              placeholder="One link per line"
+              hint="Any site, even from a different kind of business."
+            />
+            <TextArea
+              label="Anything else about the look"
+              optional
+              rows={3}
+              value={d.notes}
+              onChange={(e) => set('notes', e.target.value)}
+              placeholder="Your logo, photos you have, things you don’t like…"
+            />
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="stack">
+            <h2>Budget and timing</h2>
+            <div className="form-grid">
+              <Select
+                label="Budget"
+                optional
+                value={d.budget}
+                onChange={(e) => set('budget', e.target.value)}
+                options={[
+                  { value: '', label: 'Prefer not to say' },
+                  ...(settings?.inquiry.budgets ?? []),
+                ]}
+                hint={settings?.site.currency ? `In ${settings.site.currency}` : undefined}
+              />
+              <Select
+                label="When do you need it?"
+                optional
+                value={d.timeline}
+                onChange={(e) => set('timeline', e.target.value)}
+                options={[{ value: '', label: 'Not sure' }, ...(settings?.inquiry.timelines ?? [])]}
+              />
+            </div>
+            <TextArea
+              label="Tell us about your project"
+              rows={6}
+              value={d.details}
+              onChange={(e) => set('details', e.target.value)}
+              error={errors.details}
+              placeholder="What do you sell or do? Who are your customers? What should people be able to do on the site?"
+            />
+          </div>
+        )}
+
+        {step === 4 && (
+          <div className="stack">
+            <h2>{user ? 'Check and send' : 'Last step: your account'}</h2>
+            <dl className="summary">
+              <div>
+                <dt>Business</dt>
+                <dd>
+                  {d.businessName}
+                  {d.businessType && <span className="muted"> · {d.businessType}</span>}
+                </dd>
+              </div>
+              <div>
+                <dt>Website</dt>
+                <dd>
+                  {[d.websiteKind, chosen ? `${chosen.name} template` : null]
+                    .filter(Boolean)
+                    .join(' · ') || 'Not decided'}
+                </dd>
+              </div>
+              <div>
+                <dt>Pages</dt>
+                <dd>{d.pages.join(', ') || 'Not decided'}</dd>
+              </div>
+              <div>
+                <dt>Features</dt>
+                <dd>{d.features.join(', ') || 'Not decided'}</dd>
+              </div>
+              <div>
+                <dt>Budget</dt>
+                <dd>
+                  {d.budget || 'Not said'} · {d.timeline || 'No date yet'}
+                </dd>
+              </div>
+            </dl>
+            {!user && (
+              <div className="stack wizard-account">
+                <p className="muted">
+                  We’ll make an account for you with this, so you can follow your inquiry and chat
+                  with us.
+                </p>
+                <Input
+                  label="Your name"
+                  value={account.name}
+                  onChange={(e) => setAccount({ ...account, name: e.target.value })}
+                  autoComplete="name"
+                  error={errors.name}
+                />
+                <Input
+                  label="Email"
+                  type="email"
+                  value={account.email}
+                  onChange={(e) => setAccount({ ...account, email: e.target.value })}
+                  autoComplete="email"
+                  error={errors.email}
+                />
+                <Password
+                  label="Choose a password"
+                  value={account.password}
+                  onChange={(e) => setAccount({ ...account, password: e.target.value })}
+                  autoComplete="new-password"
+                  hint="At least 10 characters."
+                  error={errors.password}
+                />
+                <p className="faint">
+                  Already have an account?{' '}
+                  <Link className="text-link" to="/login?next=/contact">
+                    Sign in first
+                  </Link>{' '}
+                  and your answers stay here.
+                </p>
+              </div>
+            )}
+            {errors.form && (
+              <p className="form-error" role="alert">
+                {errors.form}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="wizard-foot">
+        {step > 0 ? (
+          <button type="button" className="btn" onClick={back}>
+            <Icon name="arrow-left" size={16} />
+            Back
+          </button>
+        ) : (
+          <span />
+        )}
+        {step < STEPS.length - 1 ? (
+          <button type="button" className="btn btn-primary" onClick={next}>
+            Next
+            <Icon name="arrow-right" size={16} />
+          </button>
+        ) : (
+          <button type="submit" className="btn btn-primary" disabled={busy || closed}>
+            {busy ? 'Sending…' : user ? 'Send inquiry' : 'Create account and send'}
+          </button>
+        )}
+      </div>
+    </form>
+  )
+}

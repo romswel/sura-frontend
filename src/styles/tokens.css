@@ -1,0 +1,121 @@
+/*
+  Sura design tokens. Every color, radius and shadow comes from here.
+  Dark is the default look; light is the same system with the values flipped.
+  Rule: no raw hex colors in other files except inside template previews (they bring their own palette).
+*/
+
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope-variable.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c0d0e;
+  --bg-soft: #101113;
+  --surface: #141517;
+  --surface-2: #191a1d;
+  --raised: #202124;
+  --hover: rgba(255, 255, 255, 0.045);
+  --line: rgba(255, 255, 255, 0.075);
+  --line-2: rgba(255, 255, 255, 0.13);
+  --line-3: rgba(255, 255, 255, 0.22);
+  --text: #ecece8;
+  --text-2: #a2a4a5;
+  --text-3: #6c6f71;
+  --primary: #efefea;
+  --primary-hover: #ffffff;
+  --on-primary: #0d0e0f;
+  --ok: #86c9a0;
+  --warn: #dcb565;
+  --bad: #ef8177;
+  --info: #93b4e6;
+  --ok-bg: rgba(134, 201, 160, 0.1);
+  --warn-bg: rgba(220, 181, 101, 0.1);
+  --bad-bg: rgba(239, 129, 119, 0.1);
+  --info-bg: rgba(147, 180, 230, 0.1);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.035) inset, 0 16px 40px -18px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 30px 80px -24px rgba(0, 0, 0, 0.85);
+  --glow: radial-gradient(60% 60% at 50% 0%, rgba(255, 255, 255, 0.07), transparent 70%);
+  --grid-line: rgba(255, 255, 255, 0.04);
+  --scrim: rgba(5, 6, 7, 0.62);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f4f1;
+  --bg-soft: #efefeb;
+  --surface: #ffffff;
+  --surface-2: #fafaf8;
+  --raised: #ecece8;
+  --hover: rgba(12, 13, 14, 0.04);
+  --line: rgba(12, 13, 14, 0.08);
+  --line-2: rgba(12, 13, 14, 0.14);
+  --line-3: rgba(12, 13, 14, 0.24);
+  --text: #111213;
+  --text-2: #56595b;
+  --text-3: #8a8d8f;
+  --primary: #141516;
+  --primary-hover: #000000;
+  --on-primary: #f7f7f4;
+  --ok: #2f8a57;
+  --warn: #a8741a;
+  --bad: #c2453a;
+  --info: #3d6bb3;
+  --ok-bg: rgba(47, 138, 87, 0.09);
+  --warn-bg: rgba(168, 116, 26, 0.1);
+  --bad-bg: rgba(194, 69, 58, 0.08);
+  --info-bg: rgba(61, 107, 179, 0.08);
+  --shadow-sm: 0 1px 2px rgba(17, 18, 19, 0.06);
+  --shadow: 0 1px 2px rgba(17, 18, 19, 0.04), 0 14px 34px -18px rgba(17, 18, 19, 0.18);
+  --shadow-lg: 0 2px 4px rgba(17, 18, 19, 0.04), 0 30px 70px -26px rgba(17, 18, 19, 0.28);
+  --glow: radial-gradient(60% 60% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 70%);
+  --grid-line: rgba(12, 13, 14, 0.045);
+  --scrim: rgba(20, 21, 22, 0.35);
+}
+
+:root {
+  --font: Manrope, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 140ms;
+  --mid: 240ms;
+  --header: 64px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --max: 1180px;
+}
+
+/* Avatar tones: eight quiet greys and muted colors, picked per account. */
+.tone-0 {
+  --tone: #8d8f91;
+}
+.tone-1 {
+  --tone: #9a8f84;
+}
+.tone-2 {
+  --tone: #84948a;
+}
+.tone-3 {
+  --tone: #8a90a0;
+}
+.tone-4 {
+  --tone: #a08a8f;
+}
+.tone-5 {
+  --tone: #95947f;
+}
+.tone-6 {
+  --tone: #7f969a;
+}
+.tone-7 {
+  --tone: #9a8aa3;
+}

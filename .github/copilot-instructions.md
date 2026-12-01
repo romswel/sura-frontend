@@ -1,1 +1,3 @@
-Read the repository `AGENTS.md` and `docs/PROJECT_MEMORY.md` for Sura's maintained instructions, current implementation, and constraints. Consult `.agents/skills/sura-product/SKILL.md` for Sura product work. Contact details stay blank until supplied by the owners. Keep the zero-budget, first-client stage and honest concept/planned feature labels intact. Update the shared memory after meaningful changes; never store secrets or customer data there.
+Read `CLAUDE.md` (project brain and house rules) and `docs/PROJECT_MEMORY.md` before changing
+anything. The skills in `.claude/skills/` describe the routine, feature recipes, design and
+writing style. Never add AI attribution to commits or PRs. Never put secrets in tracked files.
