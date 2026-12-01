@@ -43,9 +43,11 @@ Signed-in area `/app`:
 - Website on Cloudflare Pages: https://sura-frontend-3wf.pages.dev (still the OLD version until
   this release is pushed).
 - API on Cloudflare Workers: **not deployed yet**. Needs `wrangler login` by an owner.
-- Database: **Supabase (Postgres)**. Keys are in `sura-backend/.env` (ignored by Git). Still
-  needed from the owners: Project URL and the Transaction pooler connection string. Tables are
-  created with `npm run db:migrate` in sura-backend once `DATABASE_URL` is set.
+- Database: **Supabase (Postgres 17)**, project `kftkfcnofwnyfjvucmgi`, region ap-northeast-1
+  (Tokyo), Transaction pooler. Keys and `DATABASE_URL` are in `sura-backend/.env` (ignored by
+  Git). **Tables created 2026-12-01** (migrations 0001, 0002): 32 tables, RLS on for all, no
+  public grants, publishable key gets "permission denied". Starting content is in; no accounts
+  yet. A full write check (sign-up → project → vault → quote) passed live and was cleaned up.
 - No email provider. Password resets and invites are one-time links the team copies and sends.
 - No online payments. Quotes record amounts and status; money moves outside the site.
 - No file uploads yet. Files tab takes links (Drive, Dropbox…). Supabase Storage is the plan.
@@ -56,12 +58,14 @@ Signed-in area `/app`:
 - Backend `wrangler deploy --dry-run` bundles (≈72 KB gzipped).
 - Frontend `npm run check` (lint, types, build) and `npm run test:e2e`: 8 Playwright journeys.
 - Screens checked by hand at 1440, 390 and 320 wide, dark and light, as every role.
-- Not checked: the real Supabase connection, a real Cloudflare deploy, real phones.
+- Live Supabase: connection, migrations, lockdown and a full write flow (2026-12-01).
+- Not checked: a real Cloudflare deploy, real phones.
 
 ## Next
 
-1. Owners: send Supabase Project URL + connection string, run `wrangler login`, then deploy
-   (steps in `SETUP.md`). Create the owner account at `/setup`, then delete `SETUP_TOKEN`.
+1. Owners: run `npx wrangler login` in sura-backend, then deploy the API (steps in `SETUP.md`),
+   add the Pages service binding `API`, push the frontend. Create the owner account at
+   `/setup`, then delete `SETUP_TOKEN`. Consider Hyperdrive for faster DB connections.
 2. Fill in contacts, About story, team profiles, prices (template price notes) if wanted.
 3. File uploads via Supabase Storage (project files, chat attachments, template images).
 4. Email notifications (needs a free email provider).
