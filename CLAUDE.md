@@ -70,6 +70,10 @@ Local practice logins after `cd ../sura-backend && npm run demo`: `owner`, `admi
 - The template previews are real mini websites drawn from `layout + palette + font`. Sizes use
   container units (`--u` in `preview.css`); anything with `container-type: inline-size` has zero
   width on its own, so give its parent a width (`.device { width: 100% }`).
+- Don't wrap a `TemplatePreview` directly in a `display: grid` box that sits inside other grids
+  (`.stack`, `.field`). The browser re-measures every preview on each form change and the page
+  freezes for seconds (the inquiry form's template picker did this). Use a flex column, and time
+  a click on the page if you add previews next to form fields.
 - Thumbnails must not contain real `<button>`s (they sit inside links). `TemplatePreview` renders
   spans unless `interactive` is set.
 - Don't nest `<Link>` inside `<Link>` (`Brand` is already a link).

@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth'
 import { ApiError, post, errorText } from '../lib/api'
 import { useDraft, useLoad } from '../lib/hooks'
 import type { Inquiry, Template, User } from '../lib/types'
-import { Chips, Input, Password, Select, TextArea } from '../ui/bits'
+import { CheckGrid, Chips, Input, Password, Select, SelectOrType, TextArea } from '../ui/bits'
 import { Icon } from '../ui/Icon'
 import { TemplatePreview } from '../ui/TemplatePreview'
 import { useSite } from './Layout'
@@ -12,7 +12,10 @@ import { useSite } from './Layout'
 // The project inquiry, step by step. Used on /contact (with sign-up at the end for new people)
 // and inside the account at /app/inquiries/new. What people type is kept as a draft.
 
-const KINDS = ['Info website', 'Online store', 'Menu', 'Booking', 'Portfolio', 'Something else']
+// The last choice in each list lets people type their own in the same box.
+const KIND_OTHER = 'Something else'
+const TYPE_OTHER = 'Other'
+const KINDS = ['Info website', 'Online store', 'Menu', 'Booking', 'Portfolio', KIND_OTHER]
 const TYPES = [
   'Food & Drink',
   'Retail',
@@ -22,7 +25,7 @@ const TYPES = [
   'Hospitality',
   'Education',
   'Creative',
-  'Other',
+  TYPE_OTHER,
 ]
 const PAGES = [
   'Home',
@@ -50,13 +53,17 @@ const FEATURES = [
   'Member login',
   'Multiple languages',
 ]
-const STYLES = ['Clean', 'Warm', 'Bold', 'Elegant', 'Playful', 'Minimal', 'Dark']
+const STYLES = ['Clean', 'Warm', 'Bold', 'Elegant', 'Playful', 'Minimal', 'Dark', 'Professional']
 const STEPS = ['Business', 'Website', 'Look', 'Budget', 'Send']
 
 interface Draft {
   businessName: string
   businessType: string
+  /** What they typed after picking "Other". */
+  businessOther: string
   websiteKind: string
+  /** What they typed after picking "Something else". */
+  websiteKindOther: string
   templateId: string
   pages: string[]
   features: string[]
@@ -73,7 +80,9 @@ interface Draft {
 const EMPTY: Draft = {
   businessName: '',
   businessType: '',
+  businessOther: '',
   websiteKind: '',
+  websiteKindOther: '',
   templateId: '',
   pages: ['Home', 'Contact'],
   features: [],
@@ -98,7 +107,9 @@ export function InquiryWizard({
   const { settings } = useSite()
   const templates = useLoad<{ templates: Template[] }>('/public/templates').data?.templates ?? []
   const [step, setStep] = useState(0)
-  const [d, setD, draft] = useDraft<Draft>(`inquiry.${user?.id ?? 'guest'}`, EMPTY)
+  const [saved, setD, draft] = useDraft<Draft>(`inquiry.${user?.id ?? 'guest'}`, EMPTY)
+  // A draft saved before a field was added won't have it, so fill the gaps.
+  const d: Draft = { ...EMPTY, ...saved }
   const [account, setAccount] = useState({ name: '', email: '', password: '' })
   const [errors, setErrors] = useState<Record<string, string | undefined>>({})
   const [busy, setBusy] = useState(false)
@@ -120,6 +131,11 @@ export function InquiryWizard({
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((old) => ({ ...old, [k]: v }))
   const chosen = templates.find((t) => t.id === d.templateId)
+  // Typed answers replace "Other" / "Something else"; left empty, the choice itself is sent.
+  const businessType =
+    d.businessType === TYPE_OTHER ? d.businessOther.trim() || TYPE_OTHER : d.businessType
+  const websiteKind =
+    d.websiteKind === KIND_OTHER ? d.websiteKindOther.trim() || KIND_OTHER : d.websiteKind
 
   const check = (s: number) => {
     const e: Record<string, string> = {}
@@ -149,8 +165,8 @@ export function InquiryWizard({
       }
       const res = await post<{ inquiry: Inquiry }>('/inquiries', {
         businessName: d.businessName,
-        businessType: d.businessType || undefined,
-        websiteKind: d.websiteKind || undefined,
+        businessType: businessType || undefined,
+        websiteKind: websiteKind || undefined,
         templateId: d.templateId || undefined,
         pages: d.pages,
         features: d.features,
@@ -229,11 +245,16 @@ export function InquiryWizard({
               error={errors.businessName}
               autoFocus
             />
-            <Select
+            <SelectOrType
               label="Type of business"
+              options={TYPES}
+              other={TYPE_OTHER}
               value={d.businessType}
-              onChange={(e) => set('businessType', e.target.value)}
-              options={[{ value: '', label: 'Pick one' }, ...TYPES]}
+              onChange={(v) => set('businessType', v)}
+              text={d.businessOther}
+              onText={(v) => set('businessOther', v)}
+              placeholder="Pick one"
+              textPlaceholder="Describe your business here"
             />
             <Input
               label="Phone"
@@ -248,15 +269,18 @@ export function InquiryWizard({
 
         {step === 1 && (
           <div className="stack">
-            <h2>What kind of website?</h2>
-            <div className="field">
-              <span className="label">It’s mostly a…</span>
-              <Chips
-                options={KINDS}
-                value={d.websiteKind ? [d.websiteKind] : []}
-                onChange={(v) => set('websiteKind', v.filter((x) => x !== d.websiteKind)[0] ?? '')}
-              />
-            </div>
+            <h2>Plan your website</h2>
+            <SelectOrType
+              label="Choose website type"
+              options={KINDS}
+              other={KIND_OTHER}
+              value={d.websiteKind}
+              onChange={(v) => set('websiteKind', v)}
+              text={d.websiteKindOther}
+              onText={(v) => set('websiteKindOther', v)}
+              placeholder="Pick one"
+              textPlaceholder="Describe your website here"
+            />
             <div className="field">
               <span className="label">
                 Start from a template <span className="optional">optional</span>
@@ -288,26 +312,22 @@ export function InquiryWizard({
                 ))}
               </div>
             </div>
-            <div className="field">
-              <span className="label">Pages you want</span>
-              <Chips
-                options={PAGES}
-                value={d.pages}
-                onChange={(v) => set('pages', v)}
-                allowCustom
-                placeholder="Another page"
-              />
-            </div>
-            <div className="field">
-              <span className="label">Features</span>
-              <Chips
-                options={FEATURES}
-                value={d.features}
-                onChange={(v) => set('features', v)}
-                allowCustom
-                placeholder="Something else"
-              />
-            </div>
+            <CheckGrid
+              label="Website contents"
+              options={PAGES}
+              value={d.pages}
+              onChange={(v) => set('pages', v)}
+              allowCustom
+              placeholder="Another page"
+            />
+            <CheckGrid
+              label="Features"
+              options={FEATURES}
+              value={d.features}
+              onChange={(v) => set('features', v)}
+              allowCustom
+              placeholder="Another feature"
+            />
           </div>
         )}
 
@@ -366,7 +386,7 @@ export function InquiryWizard({
               </div>
             </div>
             <TextArea
-              label="Websites you like"
+              label="Web design reference/inspiration"
               optional
               rows={2}
               value={d.references}
@@ -375,7 +395,7 @@ export function InquiryWizard({
               hint="Any site, even from a different kind of business."
             />
             <TextArea
-              label="Anything else about the look"
+              label="Notes to developers"
               optional
               rows={3}
               value={d.notes}
@@ -427,19 +447,19 @@ export function InquiryWizard({
                 <dt>Business</dt>
                 <dd>
                   {d.businessName}
-                  {d.businessType && <span className="muted"> · {d.businessType}</span>}
+                  {businessType && <span className="muted"> · {businessType}</span>}
                 </dd>
               </div>
               <div>
                 <dt>Website</dt>
                 <dd>
-                  {[d.websiteKind, chosen ? `${chosen.name} template` : null]
+                  {[websiteKind, chosen ? `${chosen.name} template` : null]
                     .filter(Boolean)
                     .join(' · ') || 'Not decided'}
                 </dd>
               </div>
               <div>
-                <dt>Pages</dt>
+                <dt>Contents</dt>
                 <dd>{d.pages.join(', ') || 'Not decided'}</dd>
               </div>
               <div>

@@ -232,6 +232,173 @@ input[type='range'] {
 .check input {
   margin-top: 3px;
 }
+/* Checkboxes in even columns (CheckGrid). Every grid uses the same four columns, so two grids
+   stacked in one form line up. */
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .check-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.check-cell,
+.check-add {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+}
+.check-cell {
+  gap: 10px;
+  padding: 6px 12px;
+  color: var(--text-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    border-color var(--fast),
+    background var(--fast),
+    color var(--fast);
+}
+/* Our own box instead of the browser's: rounded, fills with the text color, tick pops in. */
+.check-cell input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--line-3);
+  border-radius: 7px;
+  background: var(--bg-soft);
+  cursor: pointer;
+  transition:
+    background var(--fast),
+    border-color var(--fast),
+    transform var(--fast);
+}
+.check-cell input::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  background: var(--bg);
+  clip-path: polygon(13% 47%, 0 62%, 40% 100%, 100% 20%, 86% 8%, 38% 70%);
+  transform: scale(0);
+  transition: transform var(--mid) cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.check-cell input:checked {
+  border-color: var(--text);
+  background: var(--text);
+}
+.check-cell input:checked::before {
+  transform: scale(1);
+}
+.check-cell input:focus-visible {
+  outline: none;
+}
+.check-cell span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.check-cell:hover {
+  border-color: var(--line-3);
+  color: var(--text);
+}
+.check-cell:hover input:not(:checked) {
+  border-color: var(--text-2);
+}
+.check-cell:active input {
+  transform: scale(0.88);
+}
+/* The "on" class comes from React. Don't use :has(input:checked) here: with the template
+   previews on the same page it made every tick take seconds to repaint. */
+.check-cell.on {
+  border-color: var(--text-2);
+  background: var(--hover);
+  color: var(--text);
+  font-weight: 600;
+}
+.check-cell:focus-within {
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px var(--hover);
+}
+.check-add {
+  grid-column: span 2;
+  border-style: dashed;
+  border-color: var(--line-3);
+  padding: 0 4px 0 12px;
+}
+.check-add input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  font-size: 13.5px;
+  box-shadow: none !important;
+}
+
+/* A dropdown that turns into a text box (SelectOrType). The select stays underneath as the box
+   and the arrow; the text field sits on top of its left side. */
+.pick {
+  position: relative;
+}
+select.is-empty {
+  color: var(--text-3);
+}
+.pick select option {
+  color: var(--text);
+}
+.pick.is-typing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 40px 0 14px;
+}
+.pick.is-typing select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  color: transparent;
+}
+.pick.is-typing:hover select {
+  border-color: var(--line-3);
+}
+.pick.is-typing:focus-within select {
+  border-color: var(--text-2);
+  background-color: var(--surface);
+  box-shadow: 0 0 0 3px var(--hover);
+}
+.pick-prefix {
+  position: relative;
+  flex: none;
+  color: var(--text-3);
+  font-size: 15px;
+  pointer-events: none;
+}
+.pick.is-typing input {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  min-height: 42px !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  .pick-prefix {
+    display: none;
+  }
+}
 .input-with-btn {
   position: relative;
 }

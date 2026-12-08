@@ -3,6 +3,12 @@
 Newest first. One entry per real decision: what, why, and what it rules out. Don't rewrite old
 entries; add a new one that replaces them.
 
+## 2026-12-09 · One decorative color: orange dots behind the home hero
+
+The owners asked for a moving dot background on the home page in a color that shows in both
+themes. Until now color was only for status and template previews. The dots get their own token
+(`--dots`, orange) and it is used for nothing else. Buttons, links and text stay grey and white.
+
 ## 2026-12-01 · Full rebuild: real accounts, portal and template store (v1.0)
 
 The owners asked for the real thing: separate public pages, a template store, client accounts,

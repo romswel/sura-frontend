@@ -28,6 +28,12 @@ const NAV = [
   { to: '/updates', label: 'Updates' },
 ]
 
+// The middle of the button, so the new theme spreads from it even when it's used by keyboard.
+const clickPoint = (e: { currentTarget: Element }) => {
+  const r = e.currentTarget.getBoundingClientRect()
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+}
+
 export function ThemeSwitch({ compact = false }: { compact?: boolean }) {
   const [choice, setChoice] = useTheme()
   const order: ThemeChoice[] = ['dark', 'light', 'system']
@@ -39,7 +45,7 @@ export function ThemeSwitch({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         className="icon-btn"
-        onClick={() => setChoice(next)}
+        onClick={(e) => setChoice(next, clickPoint(e))}
         aria-label={`Theme: ${label}. Switch to ${next}.`}
         title={`Theme: ${label}`}
       >
@@ -55,7 +61,7 @@ export function ThemeSwitch({ compact = false }: { compact?: boolean }) {
           role="radio"
           aria-checked={choice === o}
           className={choice === o ? 'on' : ''}
-          onClick={() => setChoice(o)}
+          onClick={(e) => setChoice(o, clickPoint(e))}
         >
           <Icon name={o === 'dark' ? 'moon' : o === 'light' ? 'sun' : 'monitor'} size={15} />
           <span>{o === 'system' ? 'Auto' : o === 'dark' ? 'Dark' : 'Light'}</span>
@@ -113,6 +119,7 @@ function Header() {
             </Link>
           )}
           <Link to="/contact" className="btn btn-sm btn-primary hide-sm">
+            <Icon name="rocket" size={15} />
             Start a project
           </Link>
           <button

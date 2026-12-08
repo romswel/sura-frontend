@@ -1,5 +1,7 @@
 import {
+  useEffect,
   useId,
+  useRef,
   useState,
   type ReactNode,
   type InputHTMLAttributes,
@@ -163,6 +165,167 @@ export function Select({
   )
 }
 
+/**
+ * A dropdown where one choice (say "Other") turns the same box into a text field.
+ * Nothing is picked at first: `placeholder` shows as grey text and isn't in the list.
+ */
+export function SelectOrType({
+  label,
+  hint,
+  error,
+  optional,
+  className,
+  options,
+  other,
+  value,
+  onChange,
+  text,
+  onText,
+  placeholder = 'Pick one',
+  textPlaceholder,
+  maxLength = 60,
+}: Base & {
+  options: string[]
+  /** The option that lets people type their own. Must be one of `options`. */
+  other: string
+  value: string
+  onChange: (v: string) => void
+  text: string
+  onText: (v: string) => void
+  placeholder?: string
+  textPlaceholder?: string
+  maxLength?: number
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  const justPicked = useRef(false)
+  const shown = options.includes(value) ? value : ''
+  const typing = shown === other
+  // Move to the text box when "other" was just picked, not when a saved draft opens on it.
+  useEffect(() => {
+    if (typing && justPicked.current) input.current?.focus()
+    justPicked.current = false
+  }, [typing])
+  return (
+    <Field label={label} hint={hint} error={error} optional={optional} className={className}>
+      {(id, d) => (
+        <div className={`pick ${typing ? 'is-typing' : ''}`}>
+          {/* The select stays first so React keeps the same element when the text box appears. */}
+          <select
+            id={typing ? undefined : id}
+            aria-label={typing ? `${label}: change choice` : undefined}
+            aria-describedby={typing ? undefined : d}
+            className={shown ? '' : 'is-empty'}
+            value={shown}
+            onChange={(e) => {
+              justPicked.current = e.target.value === other
+              onChange(e.target.value)
+            }}
+          >
+            <option value="" disabled hidden>
+              {placeholder}
+            </option>
+            {options.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </select>
+          {typing && (
+            <>
+              <span className="pick-prefix" aria-hidden="true">
+                {other}:
+              </span>
+              <input
+                ref={input}
+                id={id}
+                aria-describedby={d}
+                value={text}
+                onChange={(e) => onText(e.target.value)}
+                placeholder={textPlaceholder}
+                maxLength={maxLength}
+              />
+            </>
+          )}
+        </div>
+      )}
+    </Field>
+  )
+}
+
+function useMultiPick(options: string[], value: string[], onChange: (v: string[]) => void) {
+  const [custom, setCustom] = useState('')
+  const all = [...options, ...value.filter((v) => !options.includes(v))]
+  const toggle = (o: string) =>
+    onChange(value.includes(o) ? value.filter((v) => v !== o) : [...value, o])
+  const add = () => {
+    const v = custom.trim()
+    if (v && !value.includes(v)) onChange([...value, v])
+    setCustom('')
+  }
+  return { custom, setCustom, all, toggle, add }
+}
+
+/** Tick several from a list set out in even columns, or type your own. */
+export function CheckGrid({
+  label,
+  options,
+  value,
+  onChange,
+  allowCustom = false,
+  placeholder = 'Add your own',
+}: {
+  label: string
+  options: string[]
+  value: string[]
+  onChange: (v: string[]) => void
+  allowCustom?: boolean
+  placeholder?: string
+}) {
+  const id = useId()
+  const { custom, setCustom, all, toggle, add } = useMultiPick(options, value, onChange)
+  return (
+    <div className="field">
+      <span className="label" id={id}>
+        {label}
+      </span>
+      <div className="check-grid" role="group" aria-labelledby={id}>
+        {all.map((o) => (
+          <label key={o} className={`check-cell ${value.includes(o) ? 'on' : ''}`}>
+            <input type="checkbox" checked={value.includes(o)} onChange={() => toggle(o)} />
+            <span>{o}</span>
+          </label>
+        ))}
+        {allowCustom && (
+          <span className="check-add">
+            <input
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  add()
+                }
+              }}
+              placeholder={placeholder}
+              aria-label={placeholder}
+              maxLength={60}
+            />
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={add}
+              aria-label="Add"
+              disabled={!custom.trim()}
+            >
+              <Icon name="plus" size={16} />
+            </button>
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
 /** Pick several from a list, or type your own. */
 export function Chips({
   options,
@@ -177,15 +340,7 @@ export function Chips({
   allowCustom?: boolean
   placeholder?: string
 }) {
-  const [custom, setCustom] = useState('')
-  const all = [...options, ...value.filter((v) => !options.includes(v))]
-  const toggle = (o: string) =>
-    onChange(value.includes(o) ? value.filter((v) => v !== o) : [...value, o])
-  const add = () => {
-    const v = custom.trim()
-    if (v && !value.includes(v)) onChange([...value, v])
-    setCustom('')
-  }
+  const { custom, setCustom, all, toggle, add } = useMultiPick(options, value, onChange)
   return (
     <div className="chips">
       {all.map((o) => (

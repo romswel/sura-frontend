@@ -78,6 +78,8 @@ const PATHS = {
   sparkle: 'M12 4v4m0 8v4M4 12h4m8 0h4',
   wrench: 'M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 1 1-3-3l7.5-7.5Zm0 0-1-3 2.5-1 3 3-1 2.5',
   zap: 'M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z',
+  rocket:
+    'M8.5 12.5c1.5-4.5 5.5-8.5 12-9-.5 6.5-4.5 10.5-9 12l-3-3ZM9.3 10.5H6l-2 3 4.5-1M13.5 14.7V18l-3 2 1-4.5M15 9h.01M7.5 16.5l-3 3',
 } as const
 
 export type IconName = keyof typeof PATHS

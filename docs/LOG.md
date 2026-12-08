@@ -2,6 +2,66 @@
 
 Newest on top. 3–8 lines per entry: what changed, what was checked, what's still open.
 
+## 2026-12-09 · Softer dots under the mouse, hero cards fan out on hover
+
+- Dots: the sharp rings are gone. The mouse now leaves one slow, rounded ring that fades as it
+  spreads, and a wide low swell glides after the pointer. Less brightening, fewer rings.
+- Hero card stack: hovering it moves and tilts the two back cards outward so more of each shows.
+  Only on devices with a real pointer. Clicking a back card still brings it to the front.
+- Checked at 1440 (light) and 1000 (dark): cards stay inside the page, no sideways scroll, no
+  console errors. Lint and `vite build` pass.
+
+## 2026-12-09 · Moving dots behind the home hero
+
+- New `src/site/DotField.tsx`: a canvas of dots seen at an angle. They drift forward on slow
+  waves, and moving the mouse over the hero sends rings out across them. Replaces the faint
+  grid lines that were there (`.hero-grid-bg` and `--grid-line` are gone).
+- New token `--dots`: orange, a brighter one for dark and a deeper one for light. This is the
+  first color on the site that isn't a status or a template preview; noted in `DESIGN.md`.
+- Stops drawing when the hero is scrolled away. One still frame for people who ask for less
+  motion. No mouse effect on touch screens.
+- Checked at 1440 (dark, light) and 390: 60 frames a second, text stays readable, no console
+  errors. Not checked: Firefox, Safari, slow laptops and real phones.
+
+## 2026-12-09 · Checkbox design, theme switch animation, slow form step fixed
+
+- Checkboxes in `CheckGrid` are our own now: rounded box that fills in, tick pops in, the whole
+  cell lights up when ticked. Works by mouse, label click and keyboard.
+- Switching theme (header button or footer switch) spreads the new colors out in a circle from
+  the button. Uses the browser's view transitions; plain switch in browsers without it and for
+  people who ask for less motion. Code in `src/lib/theme.ts`, CSS in `base.css`.
+- Found while testing: on the Website step every tick or dropdown change took 4 to 5 seconds to
+  show. Cause: `.wizard-tpl` was a grid around each template preview, so the browser laid out all
+  nine previews again on any change. Now a flex column; a tick takes about 0.1s. Gotcha added to
+  `CLAUDE.md`.
+- Checked in the browser at 1440, dark and light. Lint on changed files and `vite build` pass.
+  Not checked: Firefox and Safari, phone width for these two changes, `npm run test:e2e`.
+
+## 2026-12-09 · Inquiry form: Business, Website and Look steps reworked
+
+- Business: "Type of business" shows grey "Pick one" text instead of a "Pick one" option.
+  Picking "Other" lets people type in the same box. What they type is sent as the business type.
+- Website: heading is now "Plan your website". The website type is one dropdown ("Something
+  else" lets people type). Pages ("Website contents") and Features are checkboxes in the same
+  four columns, two on phones. All 10 pages are kept, so contents takes three rows, not two.
+- Look: added the "Professional" style; two labels renamed.
+- New shared pieces in `src/ui/bits.tsx`: `SelectOrType` and `CheckGrid`. No API change.
+- Checked in the browser at 1440 (dark, light) and 390: each step, typing in both dropdowns,
+  ticking and adding a page, the summary. Lint on changed files and `vite build` pass.
+- Not run: `npm run test:e2e` (its build step fails on the untracked folders noted below). The
+  look of the open dropdown list wasn't captured in screenshots.
+
+## 2026-12-09 · Header buttons centred, rocket on "Start a project"
+
+- The labels on "Sign in" and "Start a project" in the public header sat too high in the pill.
+  Cause: `.hide-sm { display: inline }` in `site.css` beat `.btn`'s `inline-flex`. Removed the
+  base rule; `.hide-sm` now only hides things under 720px.
+- New `rocket` icon in `src/ui/Icon.tsx`, shown before "Start a project" in the header.
+- Checked in the browser at 1440 (dark and light) and 390: label and icon sit on the button's
+  middle line, buttons still hidden on phones. Lint on the changed files and `vite build` pass.
+- Open: `npm run check` fails on typecheck because of untracked folders that aren't part of the
+  app (`src/pages`, `src/components`, `src/auth`, `src/lib/supabase.ts` and others). Not touched.
+
 ## 2026-12-01 · Fixes found on the live site (v1.0.1)
 
 - Live browser check found two bugs the local tests missed:

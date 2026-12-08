@@ -1,7 +1,8 @@
 ﻿# Sura design system
 
 The look: dark, grey and white. Quiet surfaces, thin lines, big confident headings, small mono
-labels. Color only where it means something (status, template previews). Dark is the default;
+labels. Color only where it means something (status, template previews), plus one orange for the
+moving dots behind the home hero (`src/site/DotField.tsx`). Dark is the default;
 light and "match device" are one click away.
 
 ## Tokens (`src/styles/tokens.css`)
@@ -17,6 +18,7 @@ the template's own palette). Use these:
 | `--text` / `--text-2` / `--text-3` | #ecece8 / #a2a4a5 / #6c6f71 | #111213 / #56595b / #8a8d8f | main, secondary, hints |
 | `--primary` / `--on-primary` | near-white / near-black | near-black / near-white | the one main button |
 | `--ok` `--warn` `--bad` `--info` (+ `-bg`) | muted green/amber/red/blue | darker versions | status only |
+| `--dots` | #ee8a3c | #cf5f14 | the moving dots behind the home hero, nothing else |
 | `--r-sm` `--r` `--r-lg` `--r-xl` | 8 / 12 / 18 / 26px | | radii |
 | `--fast` `--mid` | 140ms / 240ms | | motion |
 
@@ -29,7 +31,9 @@ Always build new screens from these so everything matches:
 
 - Buttons: `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-danger`, `.btn-sm`, `.btn-lg`,
   `.icon-btn`. One primary button per area.
-- Forms: `Input`, `Password`, `TextArea`, `Select`, `Chips` (multi-pick + custom), `Field`.
+- Forms: `Input`, `Password`, `TextArea`, `Select`, `Chips` (multi-pick + custom), `Field`,
+  `SelectOrType` (dropdown with grey "Pick one" text; one choice such as "Other" turns the same
+  box into a text field), `CheckGrid` (checkboxes in four even columns, two on phones, + custom).
   Errors show under the field (`error` prop gets the API's `field`).
 - `Dialog` (native dialog, bottom sheet on phones) and `useFeedback()` → `toast()` and
   `confirm()`. Confirm before deleting, removing people, sending to a client, signing out.

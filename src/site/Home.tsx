@@ -7,6 +7,7 @@ import { Icon, type IconName } from '../ui/Icon'
 import { Mark } from '../ui/Brand'
 import { Stars } from '../ui/bits'
 import { TemplateCard } from './TemplateCard'
+import { DotField } from './DotField'
 import { SectionHead } from './Layout'
 import { dateShort } from '../lib/format'
 
@@ -110,7 +111,7 @@ export function Home() {
   return (
     <>
       <section className="hero">
-        <div className="hero-grid-bg" aria-hidden="true" />
+        <DotField />
         <div className="wrap hero-inner">
           <div className="hero-copy rise">
             <p className="kicker">A small web team for real businesses</p>
