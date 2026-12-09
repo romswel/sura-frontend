@@ -2,6 +2,39 @@
 
 Newest on top. 3–8 lines per entry: what changed, what was checked, what's still open.
 
+## 2026-12-09 · Drifting "sura" watermark behind public pages
+
+- `src/site/Watermark.tsx` wraps content with faint slanted "sura" rows that drift from bottom
+  left to top right (one 140s loop). Used on Templates, What we do, Contact, About and
+  Reviews. Not on Home (tried it, taken off), FAQ, Updates, auth or the portal.
+- The text layer is `position: fixed` and one screen big; `clip-path: inset(0)` on the wrapper
+  clips it to the wrapped area, so long pages cost nothing extra. Colors are `--line` /
+  `--line-2` at 70%, so it follows the theme.
+- Checked Home and Contact in Chromium at 1340 wide, dark and light: no console errors.
+
+## 2026-12-09 · Section heads, steps and compare reveal on first scroll
+
+- New `useSeen()` in `lib/hooks.ts`: true the first time an element is in view. Pair it with an
+  `on` class and keep the hidden state and timing in CSS (`site.css`, "First-view reveals").
+- Every `SectionHead` fades up. Home steps fade in one by one.
+- Compare: both columns fade in, then line by line the store-builder point is struck out and
+  the matching Sura point gets its check and turns bold. The strike is a background line so it
+  draws left to right.
+- Made it slower and higher contrast: store-builder points start bright, a 2px line in the
+  text's color draws through over 1.1s, then they dim. Sura points start dim and go bright and
+  bold as the check pops in. 1.6s per line, about 7s in all.
+- Reduced motion now also zeroes transition/animation delays (base.css), so staged reveals land
+  at once. Checked the compare sequence in Chromium at 1340 wide, dark theme.
+
+## 2026-12-09 · Perks reveal on first scroll
+
+- Home perks (`src/site/Perks.tsx`): the first time the row scrolls into view, the boxes rise
+  in one by one, then each title and text types out with a blinking caret. Runs once.
+- The full text is laid out from the start (untyped part is `visibility: hidden`), so nothing
+  jumps. Screen readers get the whole text. Reduced motion shows everything at once.
+- Dividers moved from the grid background to a shadow on each box, so hidden boxes leave no
+  grey gap. Typecheck and lint pass for these files; not yet checked in a browser.
+
 ## 2026-12-09 · Softer dots under the mouse, hero cards fan out on hover
 
 - Dots: the sharp rings are gone. The mouse now leaves one slow, rounded ring that fades as it

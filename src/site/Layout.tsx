@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Brand, Mark } from '../ui/Brand'
 import { Icon } from '../ui/Icon'
 import { useAuth } from '../lib/auth'
-import { useLoad } from '../lib/hooks'
+import { useLoad, useSeen } from '../lib/hooks'
 import { useTheme, type ThemeChoice } from '../lib/theme'
 import type { Settings } from '../lib/types'
 
@@ -289,8 +289,9 @@ export function SectionHead({
   children?: ReactNode
   action?: ReactNode
 }) {
+  const [ref, seen] = useSeen<HTMLDivElement>()
   return (
-    <div className="section-head">
+    <div ref={ref} className={`section-head reveal${seen ? ' on' : ''}`}>
       <div>
         <p className="kicker">
           {index && <span className="kicker-index">{index}</span>}

@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { useLoad, useTitle } from '../lib/hooks'
+import { useLoad, useSeen, useTitle } from '../lib/hooks'
 import type { Post, Review, Settings, TeamMember, Template } from '../lib/types'
 import { TemplatePreview } from '../ui/TemplatePreview'
-import { Icon, type IconName } from '../ui/Icon'
+import { Icon } from '../ui/Icon'
 import { Mark } from '../ui/Brand'
 import { Stars } from '../ui/bits'
 import { TemplateCard } from './TemplateCard'
 import { DotField } from './DotField'
+import { Perks, type Perk } from './Perks'
 import { SectionHead } from './Layout'
 import { dateShort } from '../lib/format'
 
@@ -20,7 +21,7 @@ interface HomeData {
   stats: { templates: number; categories: number } | null
 }
 
-const PERKS: { icon: IconName; title: string; text: string }[] = [
+const PERKS: Perk[] = [
   {
     icon: 'globe',
     title: 'Your own address',
@@ -61,6 +62,60 @@ const STEPS = [
     'Your site goes live. We stay around for fixes, updates and whatever you need next.',
   ],
 ]
+
+const COMPARE = [
+  ['Built for selling products, and only that', 'A site shaped around what you actually do'],
+  ['Same layout as thousands of other shops', 'Your own design, colors and pages'],
+  ['Monthly fees that grow with your sales', 'Add a store, booking or anything else later'],
+  ['Hard to add booking, menus or anything custom', 'Real people you can message any time'],
+]
+
+// Steps fade in one by one the first time they scroll into view.
+function Steps() {
+  const [ref, seen] = useSeen<HTMLOListElement>()
+  return (
+    <ol ref={ref} className={`steps reveal-steps${seen ? ' on' : ''}`}>
+      {STEPS.map(([title, text], i) => (
+        <li key={title} className="step" style={{ '--i': i } as CSSProperties}>
+          <span className="step-num">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{title}</h3>
+          <p className="muted">{text}</p>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+// First view: both columns fade in, then line by line the store-builder point is struck
+// out and the matching Sura point gets its check and turns bold. Timing lives in site.css.
+function Compare() {
+  const [ref, seen] = useSeen<HTMLDivElement>()
+  return (
+    <div ref={ref} className={`compare reveal-compare${seen ? ' on' : ''}`}>
+      <div className="compare-col">
+        <p className="kicker">A typical store builder</p>
+        <ul>
+          {COMPARE.map(([them], i) => (
+            <li key={them} style={{ '--i': i } as CSSProperties}>
+              <span className="strike">{them}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="compare-col compare-sura">
+        <p className="kicker">With Sura</p>
+        <ul>
+          {COMPARE.map(([, us], i) => (
+            <li key={us} style={{ '--i': i } as CSSProperties}>
+              <Icon name="check" size={16} />
+              <span>{us}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
 
 function HeroStack({ templates }: { templates: Template[] }) {
   const picks = templates.slice(0, 3)
@@ -155,17 +210,7 @@ export function Home() {
       </section>
 
       <section className="wrap section">
-        <div className="perks">
-          {PERKS.map((p) => (
-            <div key={p.title} className="perk rise">
-              <span className="perk-icon">
-                <Icon name={p.icon} size={20} />
-              </span>
-              <h3>{p.title}</h3>
-              <p className="muted">{p.text}</p>
-            </div>
-          ))}
-        </div>
+        <Perks items={PERKS} />
       </section>
 
       <section className="wrap section">
@@ -192,49 +237,11 @@ export function Home() {
 
       <section className="wrap section">
         <SectionHead index="02" kicker="How it works" title="From first message to launch" />
-        <ol className="steps">
-          {STEPS.map(([title, text], i) => (
-            <li key={title} className="step">
-              <span className="step-num">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{title}</h3>
-              <p className="muted">{text}</p>
-            </li>
-          ))}
-        </ol>
+        <Steps />
       </section>
 
       <section className="wrap section">
-        <div className="compare">
-          <div className="compare-col">
-            <p className="kicker">A typical store builder</p>
-            <ul>
-              <li>Built for selling products, and only that</li>
-              <li>Same layout as thousands of other shops</li>
-              <li>Monthly fees that grow with your sales</li>
-              <li>Hard to add booking, menus or anything custom</li>
-            </ul>
-          </div>
-          <div className="compare-col compare-sura">
-            <p className="kicker">With Sura</p>
-            <ul>
-              <li>
-                <Icon name="check" size={16} />A site shaped around what you actually do
-              </li>
-              <li>
-                <Icon name="check" size={16} />
-                Your own design, colors and pages
-              </li>
-              <li>
-                <Icon name="check" size={16} />
-                Add a store, booking or anything else later
-              </li>
-              <li>
-                <Icon name="check" size={16} />
-                Real people you can message any time
-              </li>
-            </ul>
-          </div>
-        </div>
+        <Compare />
       </section>
 
       {data && data.testimonials.length > 0 && (

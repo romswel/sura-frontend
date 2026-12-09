@@ -463,18 +463,45 @@
 .perks {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: var(--line);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   overflow: hidden;
 }
+/* Dividers are drawn by each box (the top/left shadow on the outer edge gets clipped by the
+   frame), so a box that hasn't appeared yet leaves no grey slab behind. */
 .perk {
   display: grid;
   gap: 8px;
   align-content: start;
   padding: 24px;
   background: var(--bg);
+  box-shadow: -1px -1px 0 var(--line);
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 520ms var(--ease),
+    transform 520ms var(--ease);
+}
+.perk.on {
+  opacity: 1;
+  transform: none;
+}
+.type-rest {
+  visibility: hidden;
+}
+.type-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-right: -2px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: caret 0.9s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
 }
 .perk-icon {
   display: grid;
@@ -544,10 +571,11 @@
   padding: 0;
   list-style: none;
 }
-.compare-col:not(.compare-sura) li {
+/* The strike is a background line in the text color, so it can draw left to right (wrapped
+   lines included) and dims along with the text. */
+.strike {
   color: var(--text-3);
-  text-decoration: line-through;
-  text-decoration-color: var(--line-3);
+  background: linear-gradient(currentColor, currentColor) 0 58% / 100% 2px no-repeat;
 }
 .compare-sura {
   background: var(--surface);
@@ -570,6 +598,145 @@
     border-left: 0;
     border-top: 1px solid var(--line);
   }
+}
+
+/* Watermark: the slanted, drifting "sura" text behind some public pages (Watermark.tsx).
+   clip-path on the area clips the fixed layer to it, so only the wrapped part shows it. */
+.watermark-area {
+  position: relative;
+  isolation: isolate;
+  clip-path: inset(0);
+}
+.watermark {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.7;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.watermark-tilt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 145vmax; /* covers the screen diagonal at any angle */
+  height: 145vmax;
+  transform: translate(-50%, -50%) rotate(-24deg);
+}
+.watermark-sheet {
+  width: max-content;
+  font-size: 26px;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--line);
+  animation: watermark 140s linear infinite;
+  will-change: transform;
+}
+.watermark-row:nth-child(even) {
+  margin-left: -1.3em;
+}
+.watermark-row:nth-child(3n) {
+  font-weight: 700;
+  color: var(--line-2);
+}
+/* Moving right along the slant reads as bottom left to top right. */
+@keyframes watermark {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: none;
+  }
+}
+@media print {
+  .watermark {
+    display: none;
+  }
+}
+
+/* First-view reveals. The class `on` comes from useSeen(). Under reduced motion base.css
+   zeroes durations and delays, so everything lands at once. */
+.reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 600ms var(--ease),
+    transform 600ms var(--ease);
+}
+.reveal.on {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-steps .step {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 560ms var(--ease),
+    transform 560ms var(--ease);
+}
+.reveal-steps.on .step {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 200ms);
+}
+
+/* Compare: 0-600ms both columns fade in. Then each line i gets a 1600ms slot starting at
+   --at = 800ms + i * 1600ms:
+   - left: a line is drawn through the bright point, left to right (1100ms), in the text's
+     own color, then the whole point dims (from --at + 900ms);
+   - right: as the line lands (--at + 1100ms) the check pops in and the point goes from dim
+     to bright and bold, sliding into place. */
+.reveal-compare li {
+  --at: calc(800ms + var(--i) * 1600ms);
+}
+.reveal-compare .compare-col > * {
+  opacity: 0;
+  transition: opacity 600ms var(--ease);
+}
+.reveal-compare.on .compare-col > * {
+  opacity: 1;
+}
+.reveal-compare .strike {
+  color: var(--text);
+  background-size: 0% 2px;
+  transition:
+    background-size 1100ms cubic-bezier(0.65, 0, 0.35, 1),
+    color 500ms var(--ease);
+}
+.reveal-compare.on .strike {
+  color: var(--text-3);
+  background-size: 100% 2px;
+  transition-delay: var(--at), calc(var(--at) + 900ms);
+}
+.reveal-compare .compare-sura li svg {
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity 250ms var(--ease),
+    transform 500ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.reveal-compare .compare-sura li span {
+  color: var(--text-3);
+  font-weight: 400;
+  transform: translateX(-6px);
+  transition:
+    color 450ms var(--ease),
+    font-weight 450ms var(--ease),
+    transform 450ms var(--ease);
+}
+.reveal-compare.on .compare-sura li svg {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--at) + 1100ms);
+}
+.reveal-compare.on .compare-sura li span {
+  color: var(--text);
+  font-weight: 650;
+  transform: none;
+  transition-delay: calc(var(--at) + 1100ms);
 }
 .quotes {
   display: grid;

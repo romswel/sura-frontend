@@ -9,6 +9,7 @@ import { Icon } from '../ui/Icon'
 import { useFeedback } from '../ui/feedback'
 import { LAYOUT_OPTIONS } from '../ui/TemplatePreview'
 import { TemplateCard } from './TemplateCard'
+import { Watermark } from './Watermark'
 
 type Sort = 'featured' | 'az' | 'new'
 
@@ -101,160 +102,162 @@ export function Templates() {
   const filtered = q || cat !== 'All' || layout !== 'any' || feature || savedOnly
 
   return (
-    <div className="wrap page">
-      <header className="page-hero">
-        <p className="kicker">Template store</p>
-        <h1 className="display-sm">Find a starting point for your website</h1>
-        <p className="section-lead">
-          Every template is a live preview you can click around in. Pick one you like, then we make
-          it yours: your colors, your pages, your features.
-        </p>
-      </header>
-
-      <div className="store-bar">
-        <div className="search grow">
-          <Icon name="search" size={17} />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => set('q', e.target.value)}
-            placeholder="Search by business, feature or style. Try “cafe” or “booking”"
-            aria-label="Search templates"
-          />
-        </div>
-        <select
-          value={layout}
-          onChange={(e) => set('type', e.target.value)}
-          aria-label="Kind of website"
-          className="store-select"
-        >
-          <option value="any">Any kind of site</option>
-          {LAYOUT_OPTIONS.map((l) => (
-            <option key={l.value} value={l.value}>
-              {l.label}
-            </option>
-          ))}
-        </select>
-        <select
-          value={sort}
-          onChange={(e) => set('sort', e.target.value)}
-          aria-label="Sort"
-          className="store-select"
-        >
-          <option value="featured">Featured first</option>
-          <option value="az">Name A to Z</option>
-          <option value="new">Recently updated</option>
-        </select>
-      </div>
-
-      <div className="chips store-cats" role="group" aria-label="Business type">
-        {categories.map((c) => (
-          <button
-            key={c}
-            type="button"
-            className={`chip ${cat === c ? 'on' : ''}`}
-            aria-pressed={cat === c}
-            onClick={() => set('category', c)}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-
-      <details className="store-more">
-        <summary>
-          <Icon name="sliders" size={16} />
-          Filter by feature {feature && <span className="pill pill-info">{feature}</span>}
-        </summary>
-        <div className="chips">
-          {features.map((f) => (
-            <button
-              key={f}
-              type="button"
-              className={`chip ${feature === f ? 'on' : ''}`}
-              aria-pressed={feature === f}
-              onClick={() => set('feature', feature === f ? null : f)}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-      </details>
-
-      <div className="row-between store-meta">
-        <p className="muted" aria-live="polite">
-          {state.data ? `${list.length} of ${all.length} templates` : 'Loading templates'}
-        </p>
-        <div className="row">
-          {user && (
-            <Segmented
-              label="Show"
-              value={savedOnly ? 'saved' : 'all'}
-              onChange={(v) => set('saved', v === 'saved' ? '1' : null)}
-              options={[
-                { value: 'all', label: 'All' },
-                { value: 'saved', label: `Saved (${saved.length})` },
-              ]}
-            />
-          )}
-          {filtered && (
-            <button
-              type="button"
-              className="btn btn-sm btn-ghost"
-              onClick={() => setParams({}, { replace: true })}
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
-      </div>
-
-      <Loaded state={state}>
-        {() =>
-          list.length ? (
-            <div className="tgrid">
-              {list.map((t) => (
-                <TemplateCard key={t.id} t={t} saved={saved.includes(t.id)} onSave={toggleSave} />
-              ))}
-            </div>
-          ) : (
-            <Empty
-              icon="search"
-              title="Nothing matches that yet"
-              action={
-                <div className="row" style={{ justifyContent: 'center' }}>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => setParams({}, { replace: true })}
-                  >
-                    Clear filters
-                  </button>
-                  <Link to="/contact" className="btn btn-primary">
-                    Describe your own
-                  </Link>
-                </div>
-              }
-            >
-              You don’t need a template to work with us. Tell us what you have in mind and we’ll
-              build it from scratch.
-            </Empty>
-          )
-        }
-      </Loaded>
-
-      <div className="store-note card card-pad">
-        <div>
-          <h3>Don’t see your kind of business?</h3>
-          <p className="muted">
-            These are only starting points. Mix two templates, or skip them and tell us what you
-            need.
+    <Watermark>
+      <div className="wrap page">
+        <header className="page-hero">
+          <p className="kicker">Template store</p>
+          <h1 className="display-sm">Find a starting point for your website</h1>
+          <p className="section-lead">
+            Every template is a live preview you can click around in. Pick one you like, then we
+            make it yours: your colors, your pages, your features.
           </p>
+        </header>
+
+        <div className="store-bar">
+          <div className="search grow">
+            <Icon name="search" size={17} />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => set('q', e.target.value)}
+              placeholder="Search by business, feature or style. Try “cafe” or “booking”"
+              aria-label="Search templates"
+            />
+          </div>
+          <select
+            value={layout}
+            onChange={(e) => set('type', e.target.value)}
+            aria-label="Kind of website"
+            className="store-select"
+          >
+            <option value="any">Any kind of site</option>
+            {LAYOUT_OPTIONS.map((l) => (
+              <option key={l.value} value={l.value}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+          <select
+            value={sort}
+            onChange={(e) => set('sort', e.target.value)}
+            aria-label="Sort"
+            className="store-select"
+          >
+            <option value="featured">Featured first</option>
+            <option value="az">Name A to Z</option>
+            <option value="new">Recently updated</option>
+          </select>
         </div>
-        <Link to="/contact" className="btn btn-primary">
-          Start a project
-        </Link>
+
+        <div className="chips store-cats" role="group" aria-label="Business type">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={`chip ${cat === c ? 'on' : ''}`}
+              aria-pressed={cat === c}
+              onClick={() => set('category', c)}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        <details className="store-more">
+          <summary>
+            <Icon name="sliders" size={16} />
+            Filter by feature {feature && <span className="pill pill-info">{feature}</span>}
+          </summary>
+          <div className="chips">
+            {features.map((f) => (
+              <button
+                key={f}
+                type="button"
+                className={`chip ${feature === f ? 'on' : ''}`}
+                aria-pressed={feature === f}
+                onClick={() => set('feature', feature === f ? null : f)}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </details>
+
+        <div className="row-between store-meta">
+          <p className="muted" aria-live="polite">
+            {state.data ? `${list.length} of ${all.length} templates` : 'Loading templates'}
+          </p>
+          <div className="row">
+            {user && (
+              <Segmented
+                label="Show"
+                value={savedOnly ? 'saved' : 'all'}
+                onChange={(v) => set('saved', v === 'saved' ? '1' : null)}
+                options={[
+                  { value: 'all', label: 'All' },
+                  { value: 'saved', label: `Saved (${saved.length})` },
+                ]}
+              />
+            )}
+            {filtered && (
+              <button
+                type="button"
+                className="btn btn-sm btn-ghost"
+                onClick={() => setParams({}, { replace: true })}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        <Loaded state={state}>
+          {() =>
+            list.length ? (
+              <div className="tgrid">
+                {list.map((t) => (
+                  <TemplateCard key={t.id} t={t} saved={saved.includes(t.id)} onSave={toggleSave} />
+                ))}
+              </div>
+            ) : (
+              <Empty
+                icon="search"
+                title="Nothing matches that yet"
+                action={
+                  <div className="row" style={{ justifyContent: 'center' }}>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => setParams({}, { replace: true })}
+                    >
+                      Clear filters
+                    </button>
+                    <Link to="/contact" className="btn btn-primary">
+                      Describe your own
+                    </Link>
+                  </div>
+                }
+              >
+                You don’t need a template to work with us. Tell us what you have in mind and we’ll
+                build it from scratch.
+              </Empty>
+            )
+          }
+        </Loaded>
+
+        <div className="store-note card card-pad">
+          <div>
+            <h3>Don’t see your kind of business?</h3>
+            <p className="muted">
+              These are only starting points. Mix two templates, or skip them and tell us what you
+              need.
+            </p>
+          </div>
+          <Link to="/contact" className="btn btn-primary">
+            Start a project
+          </Link>
+        </div>
       </div>
-    </div>
+    </Watermark>
   )
 }

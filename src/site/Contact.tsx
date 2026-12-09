@@ -7,6 +7,7 @@ import { Input, Segmented, TextArea } from '../ui/bits'
 import { Icon } from '../ui/Icon'
 import { InquiryWizard } from './InquiryWizard'
 import { useSite } from './Layout'
+import { Watermark } from './Watermark'
 
 function QuickQuestion() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', website: '' })
@@ -119,93 +120,95 @@ export function Contact() {
     : []
 
   return (
-    <div className="wrap page">
-      <header className="page-hero">
-        <p className="kicker">Contact</p>
-        <h1 className="display-sm">Let’s talk about your website</h1>
-        <p className="section-lead">
-          Send a full project inquiry, or just ask something first. Both are free.
-        </p>
-      </header>
-      <div className="contact">
-        <div className="stack">
-          <Segmented
-            label="What would you like to do?"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: 'project', label: 'Start a project', icon: 'folder' },
-              { value: 'question', label: 'Quick question', icon: 'help' },
-            ]}
-          />
-          {mode === 'project' ? (
-            <InquiryWizard
-              templateSlug={params.get('template')}
-              onSent={(inq) => navigate(`/app/inquiries/${inq.id}?sent=1`)}
+    <Watermark>
+      <div className="wrap page">
+        <header className="page-hero">
+          <p className="kicker">Contact</p>
+          <h1 className="display-sm">Let’s talk about your website</h1>
+          <p className="section-lead">
+            Send a full project inquiry, or just ask something first. Both are free.
+          </p>
+        </header>
+        <div className="contact">
+          <div className="stack">
+            <Segmented
+              label="What would you like to do?"
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: 'project', label: 'Start a project', icon: 'folder' },
+                { value: 'question', label: 'Quick question', icon: 'help' },
+              ]}
             />
-          ) : user ? (
-            <div className="card card-pad stack">
-              <h2>You’re signed in</h2>
-              <p className="muted">
-                Ask us anything from your account’s Messages. The whole team sees it and you’ll get
-                the reply there.
-              </p>
-              <div>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => navigate('/app/messages?support=1')}
-                >
-                  Message the team
-                </button>
+            {mode === 'project' ? (
+              <InquiryWizard
+                templateSlug={params.get('template')}
+                onSent={(inq) => navigate(`/app/inquiries/${inq.id}?sent=1`)}
+              />
+            ) : user ? (
+              <div className="card card-pad stack">
+                <h2>You’re signed in</h2>
+                <p className="muted">
+                  Ask us anything from your account’s Messages. The whole team sees it and you’ll
+                  get the reply there.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => navigate('/app/messages?support=1')}
+                  >
+                    Message the team
+                  </button>
+                </div>
               </div>
-            </div>
-          ) : (
-            <QuickQuestion />
-          )}
-        </div>
-        <aside className="contact-side stack">
-          <div className="card card-pad stack-sm">
-            <h3>What happens next</h3>
-            <ol className="next-steps">
-              <li>We read your inquiry and reply in your account chat.</li>
-              <li>We talk through what you need and send a quote.</li>
-              <li>Once you’re happy with it, your project page opens and we start.</li>
-            </ol>
+            ) : (
+              <QuickQuestion />
+            )}
           </div>
-          {(channels.length > 0 || c?.address || c?.hours) && (
+          <aside className="contact-side stack">
             <div className="card card-pad stack-sm">
-              <h3>Other ways to reach us</h3>
-              {channels.map(([icon, label, value, href]) => (
-                <a
-                  key={label}
-                  href={href}
-                  className="channel"
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel="noreferrer"
-                >
-                  <Icon name={icon} size={17} />
-                  <span>
-                    <span className="faint">{label}</span>
-                    <br />
-                    {value}
-                  </span>
-                </a>
-              ))}
-              {c?.address && (
-                <p className="muted">
-                  <Icon name="pin" size={15} /> {c.address}
-                </p>
-              )}
-              {c?.hours && (
-                <p className="muted">
-                  <Icon name="clock" size={15} /> {c.hours}
-                </p>
-              )}
+              <h3>What happens next</h3>
+              <ol className="next-steps">
+                <li>We read your inquiry and reply in your account chat.</li>
+                <li>We talk through what you need and send a quote.</li>
+                <li>Once you’re happy with it, your project page opens and we start.</li>
+              </ol>
             </div>
-          )}
-        </aside>
+            {(channels.length > 0 || c?.address || c?.hours) && (
+              <div className="card card-pad stack-sm">
+                <h3>Other ways to reach us</h3>
+                {channels.map(([icon, label, value, href]) => (
+                  <a
+                    key={label}
+                    href={href}
+                    className="channel"
+                    target={href.startsWith('http') ? '_blank' : undefined}
+                    rel="noreferrer"
+                  >
+                    <Icon name={icon} size={17} />
+                    <span>
+                      <span className="faint">{label}</span>
+                      <br />
+                      {value}
+                    </span>
+                  </a>
+                ))}
+                {c?.address && (
+                  <p className="muted">
+                    <Icon name="pin" size={15} /> {c.address}
+                  </p>
+                )}
+                {c?.hours && (
+                  <p className="muted">
+                    <Icon name="clock" size={15} /> {c.hours}
+                  </p>
+                )}
+              </div>
+            )}
+          </aside>
+        </div>
       </div>
-    </div>
+    </Watermark>
   )
 }

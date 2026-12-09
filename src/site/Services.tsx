@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useTitle } from '../lib/hooks'
 import { Icon, type IconName } from '../ui/Icon'
 import { SectionHead } from './Layout'
+import { Watermark } from './Watermark'
 
 const SERVICES: { icon: IconName; title: string; text: string; points: string[] }[] = [
   {
@@ -79,86 +80,88 @@ const PORTAL: [IconName, string, string][] = [
 export function Services() {
   useTitle('What we do')
   return (
-    <div className="wrap page">
-      <header className="page-hero">
-        <p className="kicker">What we do</p>
-        <h1 className="display-sm">We build the website. You run the business.</h1>
-        <p className="section-lead">
-          Most of our work is for small businesses getting online for the first time. Here’s what we
-          can make, and what every project comes with.
-        </p>
-      </header>
+    <Watermark>
+      <div className="wrap page">
+        <header className="page-hero">
+          <p className="kicker">What we do</p>
+          <h1 className="display-sm">We build the website. You run the business.</h1>
+          <p className="section-lead">
+            Most of our work is for small businesses getting online for the first time. Here’s what
+            we can make, and what every project comes with.
+          </p>
+        </header>
 
-      <section className="services">
-        {SERVICES.map((s) => (
-          <article key={s.title} className="service card card-pad rise">
-            <span className="perk-icon">
-              <Icon name={s.icon} size={20} />
-            </span>
-            <h3>{s.title}</h3>
-            <p className="muted">{s.text}</p>
-            <ul className="ticks">
-              {s.points.map((p) => (
-                <li key={p}>
-                  <Icon name="check" size={15} />
-                  {p}
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </section>
-
-      <section className="section">
-        <SectionHead index="01" kicker="In every project" title="What you always get" />
-        <div className="included">
-          {INCLUDED.map(([t, d]) => (
-            <div key={t}>
-              <h3>{t}</h3>
-              <p className="muted">{d}</p>
-            </div>
+        <section className="services">
+          {SERVICES.map((s) => (
+            <article key={s.title} className="service card card-pad rise">
+              <span className="perk-icon">
+                <Icon name={s.icon} size={20} />
+              </span>
+              <h3>{s.title}</h3>
+              <p className="muted">{s.text}</p>
+              <ul className="ticks">
+                {s.points.map((p) => (
+                  <li key={p}>
+                    <Icon name="check" size={15} />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </article>
           ))}
-        </div>
-      </section>
+        </section>
 
-      <section className="section">
-        <SectionHead
-          index="02"
-          kicker="Your Sura account"
-          title="Follow your project from start to launch"
-        >
-          When we start working together you get a project page. Everything about your website lives
-          there.
-        </SectionHead>
-        <div className="portal-grid">
-          {PORTAL.map(([icon, t, d]) => (
-            <div key={t} className="portal-item">
-              <Icon name={icon} size={18} />
-              <div>
-                <h4>{t}</h4>
+        <section className="section">
+          <SectionHead index="01" kicker="In every project" title="What you always get" />
+          <div className="included">
+            {INCLUDED.map(([t, d]) => (
+              <div key={t}>
+                <h3>{t}</h3>
                 <p className="muted">{d}</p>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
 
-      <div className="cta-band">
-        <div>
-          <h2>Not sure what you need?</h2>
-          <p className="muted">
-            That’s normal. Tell us about your business and we’ll suggest something that fits.
-          </p>
-        </div>
-        <div className="row">
-          <Link to="/contact" className="btn btn-primary btn-lg">
-            Start a project
-          </Link>
-          <Link to="/templates" className="btn btn-lg">
-            Look at templates
-          </Link>
+        <section className="section">
+          <SectionHead
+            index="02"
+            kicker="Your Sura account"
+            title="Follow your project from start to launch"
+          >
+            When we start working together you get a project page. Everything about your website
+            lives there.
+          </SectionHead>
+          <div className="portal-grid">
+            {PORTAL.map(([icon, t, d]) => (
+              <div key={t} className="portal-item">
+                <Icon name={icon} size={18} />
+                <div>
+                  <h4>{t}</h4>
+                  <p className="muted">{d}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="cta-band">
+          <div>
+            <h2>Not sure what you need?</h2>
+            <p className="muted">
+              That’s normal. Tell us about your business and we’ll suggest something that fits.
+            </p>
+          </div>
+          <div className="row">
+            <Link to="/contact" className="btn btn-primary btn-lg">
+              Start a project
+            </Link>
+            <Link to="/templates" className="btn btn-lg">
+              Look at templates
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
+    </Watermark>
   )
 }

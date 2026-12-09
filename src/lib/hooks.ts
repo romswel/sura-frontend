@@ -131,3 +131,29 @@ export function useMedia(query: string) {
   }, [query])
   return match
 }
+
+/**
+ * Becomes true the first time the element scrolls into view, and stays true. Use it for
+ * one-time reveal animations: put the hidden state in CSS and switch it with a class.
+ */
+export function useSeen<T extends Element>(threshold = 0.25) {
+  const ref = useRef<T>(null)
+  const [seen, setSeen] = useState(
+    () => typeof window === 'undefined' || !('IntersectionObserver' in window),
+  )
+  useEffect(() => {
+    const el = ref.current
+    if (!el || seen) return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        io.disconnect()
+        setSeen(true)
+      },
+      { threshold },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [seen, threshold])
+  return [ref, seen] as const
+}
