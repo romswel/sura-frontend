@@ -2,6 +2,12 @@
 
 Newest on top. 3–8 lines per entry: what changed, what was checked, what's still open.
 
+## 2026-12-09 · Released v1.2
+
+- Pushed e5ef931 (scroll reveals + watermark). Pages build is live: new CSS served,
+  /api/health ok. Updates post "A bit of movement as you scroll" (version-1-2) published from
+  ../sura-backend/updates/2026-12-09-v1.2.json. Full check + 8 e2e tests passed first.
+
 ## 2026-12-09 · Drifting "sura" watermark behind public pages
 
 - `src/site/Watermark.tsx` wraps content with faint slanted "sura" rows that drift from bottom

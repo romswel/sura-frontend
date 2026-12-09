@@ -40,7 +40,7 @@ Signed-in area `/app`:
 
 ## Live status
 
-- Website on Cloudflare Pages: https://sura-frontend-3wf.pages.dev (v1.0.1 live 2026-12-01;
+- Website on Cloudflare Pages: https://sura-frontend-3wf.pages.dev (v1.2 live 2026-12-09;
   `/api` reaches the Worker through the `API` service binding in `wrangler.toml`).
 - API on Cloudflare Workers: https://sura-backend.reedleylopez.workers.dev (v1.0.1 deployed
   2026-12-01). Secrets set: `DATABASE_URL`, `VAULT_KEY`, `SETUP_TOKEN`. Pushing main also
