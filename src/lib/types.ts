@@ -13,6 +13,8 @@ export interface User {
   title: string | null
   bio: string | null
   tone: number
+  nickname: string | null
+  avatarAt: number | null
   showOnSite: boolean
   createdAt: number
 }
@@ -24,6 +26,7 @@ export interface Person {
   title: string | null
   company: string | null
   tone: number
+  avatarAt?: number | null
   email?: string | null
   lastSeenAt?: number | null
   projectRole?: 'client' | 'lead' | 'member'
@@ -314,6 +317,7 @@ export interface Message {
   senderId: string | null
   senderName: string | null
   senderTone: number
+  senderAvatarAt?: number | null
   senderRole: Role | null
   body: string
   replyTo: { id: number; body: string; name: string | null; deleted: boolean } | null

@@ -11,7 +11,7 @@ import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from
 import { atLeast, isStaff, useAuth } from '../lib/auth'
 import { get, post } from '../lib/api'
 import { useInterval } from '../lib/hooks'
-import { ago, ROLE_LABEL } from '../lib/format'
+import { ago, ROLE_LABEL, shownName } from '../lib/format'
 import type { Notification, User } from '../lib/types'
 import { Brand } from '../ui/Brand'
 import { Icon, type IconName } from '../ui/Icon'
@@ -31,6 +31,7 @@ import { Team } from './Team'
 import { Overview, Accounts, AuditLog } from './Owner'
 import { Settings, Notifications } from './Settings'
 import { CommandPalette } from './CommandPalette'
+import { SIDE_COLLAPSED, SideResizer, useSideWidth } from './SideResizer'
 import '../styles/app.css'
 import '../styles/chat.css'
 
@@ -39,13 +40,23 @@ import '../styles/chat.css'
 interface Pulse {
   chats: number
   notifications: number
+  /** New inquiries waiting for the team (always 0 for clients). */
+  inquiries: number
+  /** Inquiries still being worked on (new, talking, proposal). Keeps the Inquiries dot on. */
+  inquiriesOpen: number
   refresh: () => void
 }
-const PulseContext = createContext<Pulse>({ chats: 0, notifications: 0, refresh: () => {} })
+const PulseContext = createContext<Pulse>({
+  chats: 0,
+  notifications: 0,
+  inquiries: 0,
+  inquiriesOpen: 0,
+  refresh: () => {},
+})
 export const usePulse = () => useContext(PulseContext)
 
 function PulseProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState({ chats: 0, notifications: 0 })
+  const [state, setState] = useState({ chats: 0, notifications: 0, inquiries: 0, inquiriesOpen: 0 })
   const lastSeen = useRef<number | null>(null)
   const { toast } = useFeedback()
   const refresh = useCallback(async () => {
@@ -54,10 +65,17 @@ function PulseProvider({ children }: { children: ReactNode }) {
         signedIn: boolean
         chats: number
         notifications: number
+        inquiries?: number
+        inquiriesOpen?: number
         latest: { id: number; title: string } | null
       }>('/pulse')
       if (!p.signedIn) return
-      setState({ chats: p.chats, notifications: p.notifications })
+      setState({
+        chats: p.chats,
+        notifications: p.notifications,
+        inquiries: p.inquiries ?? 0,
+        inquiriesOpen: p.inquiriesOpen ?? 0,
+      })
       if (p.latest && lastSeen.current !== null && p.latest.id > lastSeen.current)
         toast(p.latest.title, 'info')
       lastSeen.current = Math.max(lastSeen.current ?? 0, p.latest?.id ?? 0)
@@ -75,13 +93,18 @@ function PulseProvider({ children }: { children: ReactNode }) {
   return <PulseContext.Provider value={{ ...state, refresh }}>{children}</PulseContext.Provider>
 }
 
+/** Sidebar badge text: +1 … +99, and +99 for anything over that. */
+const plusCount = (n: number) => `+${Math.min(n, 99)}`
+
 // ---- Navigation by role -----------------------------------------------------------------
 
 type NavItem = {
   to: string
   label: string
   icon: IconName
-  badge?: 'chats' | 'notifications'
+  badge?: 'chats' | 'notifications' | 'inquiries'
+  /** What turns on the orange dot; defaults to the badge count. */
+  dot?: 'chats' | 'inquiriesOpen'
   end?: boolean
 }
 
@@ -101,7 +124,13 @@ function navFor(user: User): { title?: string; items: NavItem[] }[] {
     {
       items: [
         { to: '/app', label: 'Home', icon: 'home', end: true },
-        { to: '/app/inquiries', label: 'Inquiries', icon: 'inbox' },
+        {
+          to: '/app/inquiries',
+          label: 'Inquiries',
+          icon: 'inbox',
+          badge: 'inquiries',
+          dot: 'inquiriesOpen',
+        },
         { to: '/app/clients', label: 'Clients', icon: 'users' },
         { to: '/app/projects', label: 'Projects', icon: 'folder' },
         { to: '/app/tasks', label: 'My tasks', icon: 'check' },
@@ -130,7 +159,17 @@ function navFor(user: User): { title?: string; items: NavItem[] }[] {
   return groups
 }
 
-function Sidebar({ user, onNavigate }: { user: User; onNavigate?: () => void }) {
+function Sidebar({
+  user,
+  onNavigate,
+  collapsed,
+}: {
+  user: User
+  onNavigate?: () => void
+  /** Icons only: labels become tooltips. */
+  collapsed?: boolean
+}) {
+  const tip = (label: string) => (collapsed ? { title: label, 'aria-label': label } : {})
   const pulse = usePulse()
   return (
     <nav className="side-nav" aria-label="Account">
@@ -138,11 +177,25 @@ function Sidebar({ user, onNavigate }: { user: User; onNavigate?: () => void }) 
         <div key={i} className="side-group">
           {g.title && <p className="side-title">{g.title}</p>}
           {g.items.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className="side-link" onClick={onNavigate}>
-              <Icon name={n.icon} size={18} />
+            <NavLink
+              key={n.to}
+              to={n.to}
+              end={n.end}
+              className="side-link"
+              onClick={onNavigate}
+              {...tip(n.label)}
+            >
+              <span className="side-icon">
+                <Icon name={n.icon} size={18} />
+                {(n.dot ?? n.badge) && pulse[(n.dot ?? n.badge)!] > 0 && (
+                  <span className="side-dot" />
+                )}
+              </span>
               <span>{n.label}</span>
               {n.badge && pulse[n.badge] > 0 && (
-                <span className="side-badge">{pulse[n.badge]}</span>
+                <span className="side-badge" aria-label={`${pulse[n.badge]} new`}>
+                  {plusCount(pulse[n.badge])}
+                </span>
               )}
             </NavLink>
           ))}
@@ -150,19 +203,34 @@ function Sidebar({ user, onNavigate }: { user: User; onNavigate?: () => void }) 
       ))}
       <div className="side-group side-bottom">
         {!isStaff(user) && (
-          <Link to="/app/inquiries/new" className="btn btn-primary btn-block" onClick={onNavigate}>
+          <Link
+            to="/app/inquiries/new"
+            className="btn btn-primary btn-block"
+            onClick={onNavigate}
+            {...tip('Start a project')}
+          >
             <Icon name="plus" size={16} />
             Start a project
           </Link>
         )}
-        <Link to="/" className="side-link" onClick={onNavigate}>
+        <Link to="/" className="side-link" onClick={onNavigate} {...tip('Website')}>
           <Icon name="globe" size={18} />
-          <span>View website</span>
+          <span>Website</span>
         </Link>
-        <NavLink to="/app/settings" className="side-link" onClick={onNavigate}>
+        <NavLink to="/app/settings" className="side-link" onClick={onNavigate} {...tip('Settings')}>
           <Icon name="settings" size={18} />
           <span>Settings</span>
         </NavLink>
+        <Link
+          to={atLeast(user, 'admin') ? '/app/team?me=1' : '/app/settings'}
+          className="side-me"
+          onClick={onNavigate}
+          title={collapsed ? `${shownName(user)}: edit your profile` : 'Edit your profile'}
+        >
+          <Avatar name={user.name} tone={user.tone} id={user.id} photo={user.avatarAt} size={28} />
+          <span className="grow">{shownName(user)}</span>
+          <Icon name="edit" size={14} />
+        </Link>
       </div>
     </nav>
   )
@@ -281,12 +349,13 @@ function UserMenu({ user }: { user: User }) {
         aria-expanded={open}
         aria-label="Account menu"
       >
-        <Avatar name={user.name} tone={user.tone} size={32} />
+        <Avatar name={user.name} tone={user.tone} id={user.id} photo={user.avatarAt} size={32} />
       </button>
       {open && (
         <div className="menu">
           <div className="menu-label">
-            <strong className="menu-name">{user.name}</strong>
+            <strong className="menu-name">{shownName(user)}</strong>
+            {user.nickname && <span className="faint"> · {user.name}</span>}
             <br />
             {ROLE_LABEL[user.role]}
             {user.company ? ` · ${user.company}` : ''}
@@ -334,7 +403,7 @@ function BottomTabs({ user, onMenu }: { user: User; onMenu: () => void }) {
     { to: '/app', label: 'Home', icon: 'home', end: true },
     { to: '/app/projects', label: 'Projects', icon: 'folder' },
     staff
-      ? { to: '/app/inquiries', label: 'Inquiries', icon: 'inbox' }
+      ? { to: '/app/inquiries', label: 'Inquiries', icon: 'inbox', badge: 'inquiries' }
       : { to: '/app/inquiries/new', label: 'New', icon: 'plus' },
     { to: '/app/messages', label: 'Messages', icon: 'chat', badge: 'chats' },
   ]
@@ -344,7 +413,9 @@ function BottomTabs({ user, onMenu }: { user: User; onMenu: () => void }) {
         <NavLink key={t.to} to={t.to} end={t.end || t.to === '/app/inquiries/new'}>
           <span className="bottom-icon">
             <Icon name={t.icon} size={20} />
-            {t.badge && pulse[t.badge] > 0 && <span className="badge-dot">{pulse[t.badge]}</span>}
+            {t.badge && pulse[t.badge] > 0 && (
+              <span className="badge-dot">{plusCount(pulse[t.badge])}</span>
+            )}
           </span>
           {t.label}
         </NavLink>
@@ -362,6 +433,7 @@ function BottomTabs({ user, onMenu }: { user: User; onMenu: () => void }) {
 function Shell({ user, children }: { user: User; children: ReactNode }) {
   const [drawer, setDrawer] = useState(false)
   const [palette, setPalette] = useState(false)
+  const [sideWidth, setSideWidth] = useSideWidth()
   const { pathname } = useLocation()
   useEffect(() => {
     setDrawer(false)
@@ -379,16 +451,20 @@ function Shell({ user, children }: { user: User; children: ReactNode }) {
   }, [])
   const chatOpen = /^\/app\/messages\/.+/.test(pathname)
   return (
-    <div className={`portal ${chatOpen ? 'portal-chat-open' : ''}`}>
+    <div
+      className={`portal ${chatOpen ? 'portal-chat-open' : ''}`}
+      style={{ '--side-w': `${sideWidth}px` } as React.CSSProperties}
+    >
       <a className="skip-link" href="#app-main">
         Skip to content
       </a>
-      <aside className="portal-side">
+      <aside className={`portal-side ${sideWidth === SIDE_COLLAPSED ? 'side-collapsed' : ''}`}>
         <div className="portal-brand">
           <Brand to="/app" />
           <span className="role-chip">{ROLE_LABEL[user.role]}</span>
         </div>
-        <Sidebar user={user} />
+        <Sidebar user={user} collapsed={sideWidth === SIDE_COLLAPSED} />
+        <SideResizer width={sideWidth} onChange={setSideWidth} />
       </aside>
       {drawer && (
         <div className="drawer-scrim" onClick={() => setDrawer(false)}>

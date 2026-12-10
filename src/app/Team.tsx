@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { atLeast, useAuth } from '../lib/auth'
-import { del, patch, post, errorText } from '../lib/api'
+import { del, patch, post, put, errorText } from '../lib/api'
 import { useLoad, useTitle } from '../lib/hooks'
-import { ago, dateShort, online, ROLE_LABEL } from '../lib/format'
-import type { Role } from '../lib/types'
+import { ago, dateShort, online, photoUrl, ROLE_LABEL } from '../lib/format'
+import type { Role, User } from '../lib/types'
+import { squarePhoto } from '../lib/photo'
 import { Avatar, CopyButton, Empty, Input, Loaded, PageHead, Select, TextArea } from '../ui/bits'
 import { Dialog } from '../ui/Dialog'
 import { Icon } from '../ui/Icon'
@@ -19,6 +21,8 @@ interface Member {
   title: string | null
   bio: string | null
   tone: number
+  nickname: string | null
+  avatarAt: number | null
   showOnSite: boolean
   siteOrder: number
   openTasks: number
@@ -38,14 +42,49 @@ interface InviteRow {
 
 export function Team() {
   useTitle('Team')
-  const { user } = useAuth()
+  const { user, setUser } = useAuth()
   const { toast, confirm } = useFeedback()
   const state = useLoad<{ team: Member[]; invites: InviteRow[] }>('/admin/team')
   const [inviteOpen, setInviteOpen] = useState(false)
   const [inv, setInv] = useState({ role: 'employee', email: '', note: '', days: 7 })
   const [link, setLink] = useState<string | null>(null)
   const [editing, setEditing] = useState<Member | null>(null)
-  const [f, setF] = useState({ title: '', bio: '', showOnSite: false, siteOrder: 0 })
+  const [f, setF] = useState({ title: '', bio: '', showOnSite: false, siteOrder: 0, nickname: '' })
+  // Your own photo while the dialog is open: undefined = unchanged, null = remove, string = new.
+  const [photo, setPhoto] = useState<string | null | undefined>(undefined)
+  const [saving, setSaving] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [params, setParams] = useSearchParams()
+  const isMe = editing?.id === user!.id
+
+  const startEdit = (m: Member) => {
+    setEditing(m)
+    setPhoto(undefined)
+    setF({
+      title: m.title ?? '',
+      bio: m.bio ?? '',
+      showOnSite: m.showOnSite,
+      siteOrder: m.siteOrder,
+      nickname: m.nickname ?? '',
+    })
+  }
+  // The sidebar's profile chip links here with ?me=1 to open your own profile straight away.
+  const team = state.data?.team
+  useEffect(() => {
+    if (!team || !params.has('me')) return
+    const me = team.find((m) => m.id === user!.id)
+    if (me) startEdit(me)
+    setParams({}, { replace: true })
+  }, [team, params, setParams, user])
+
+  const pickPhoto = async (file: File | undefined) => {
+    if (!file) return
+    try {
+      setPhoto(await squarePhoto(file))
+    } catch (err) {
+      toast((err as Error).message, 'bad')
+    }
+  }
   const [resetLink, setResetLink] = useState<{ name: string; url: string } | null>(null)
 
   const makeInvite = async () => {
@@ -63,13 +102,23 @@ export function Team() {
   }
   const saveMember = async () => {
     if (!editing) return
+    setSaving(true)
     try {
-      await patch(`/admin/team/${editing.id}`, f)
+      const { nickname, ...about } = f
+      await patch(`/admin/team/${editing.id}`, about)
+      if (isMe) {
+        let r = await patch<{ user: User }>('/auth/me', { nickname })
+        if (photo) r = await put<{ user: User }>('/auth/me/avatar', { image: photo })
+        else if (photo === null) r = await del<{ user: User }>('/auth/me/avatar')
+        setUser(r.user)
+      }
       setEditing(null)
       state.reload()
       toast('Saved')
     } catch (err) {
       toast(errorText(err), 'bad')
+    } finally {
+      setSaving(false)
     }
   }
   const makeReset = async (m: Member) => {
@@ -116,10 +165,18 @@ export function Team() {
               {team.map((m) => (
                 <article key={m.id} className="card card-pad member-admin">
                   <div className="row" style={{ flexWrap: 'nowrap' }}>
-                    <Avatar name={m.name} tone={m.tone} size={44} lastSeen={m.lastSeenAt} />
+                    <Avatar
+                      name={m.name}
+                      tone={m.tone}
+                      id={m.id}
+                      photo={m.avatarAt}
+                      size={44}
+                      lastSeen={m.lastSeenAt}
+                    />
                     <div className="grow">
                       <h3>
                         {m.name}
+                        {m.nickname && <span className="faint"> “{m.nickname}”</span>}
                         {m.id === user!.id && <span className="faint"> (you)</span>}
                       </h3>
                       <p className="faint">
@@ -140,19 +197,7 @@ export function Team() {
                     {m.status === 'suspended' && ' · paused'}
                   </p>
                   <div className="row">
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={() => {
-                        setEditing(m)
-                        setF({
-                          title: m.title ?? '',
-                          bio: m.bio ?? '',
-                          showOnSite: m.showOnSite,
-                          siteOrder: m.siteOrder,
-                        })
-                      }}
-                    >
+                    <button type="button" className="btn btn-sm" onClick={() => startEdit(m)}>
                       Edit profile
                     </button>
                     {m.id !== user!.id &&
@@ -285,14 +330,75 @@ export function Team() {
       <Dialog
         open={Boolean(editing)}
         onClose={() => setEditing(null)}
-        title={`Edit ${editing?.name}`}
+        title={isMe ? 'Edit your profile' : `Edit ${editing?.name}`}
         footer={
-          <button type="button" className="btn btn-primary" onClick={saveMember}>
-            Save
+          <button type="button" className="btn btn-primary" onClick={saveMember} disabled={saving}>
+            {saving ? 'Saving…' : 'Save'}
           </button>
         }
       >
         <div className="stack">
+          {editing && isMe && (
+            <>
+              <div className="profile-photo">
+                <Avatar
+                  name={editing.name}
+                  tone={editing.tone}
+                  size={88}
+                  src={
+                    photo === undefined
+                      ? editing.avatarAt
+                        ? photoUrl(editing.id, editing.avatarAt)
+                        : null
+                      : photo
+                  }
+                />
+                <div className="stack-sm">
+                  <div className="row">
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => fileRef.current?.click()}
+                    >
+                      <Icon name="user" size={15} />
+                      {photo || (photo === undefined && editing.avatarAt)
+                        ? 'Change photo'
+                        : 'Add a photo'}
+                    </button>
+                    {(photo || (photo === undefined && editing.avatarAt)) && (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost"
+                        onClick={() => setPhoto(null)}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <p className="faint">Square works best. We crop it to a circle.</p>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                    onChange={(e) => {
+                      void pickPhoto(e.target.files?.[0])
+                      e.target.value = ''
+                    }}
+                  />
+                </div>
+              </div>
+              <Input
+                label="Nickname"
+                optional
+                value={f.nickname}
+                maxLength={30}
+                onChange={(e) => setF({ ...f, nickname: e.target.value })}
+                placeholder={editing.name.split(' ')[0]}
+                hint="Shown in the app instead of your first name."
+              />
+            </>
+          )}
           <Input
             label="Job title"
             optional

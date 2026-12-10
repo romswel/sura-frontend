@@ -19,6 +19,8 @@ the template's own palette). Use these:
 | `--primary` / `--on-primary` | near-white / near-black | near-black / near-white | the one main button |
 | `--ok` `--warn` `--bad` `--info` (+ `-bg`) | muted green/amber/red/blue | darker versions | status only |
 | `--dots` | #ee8a3c | #cf5f14 | the moving dots behind the home hero, nothing else |
+| `--accent` (+ `-bg`, `-line`) | #f0a23b | #c7780f | portal only: active sidebar link, role chip, new counts, inquiry refs |
+| `--blue` / `--on-blue` | #2f6fec | #2563eb | portal `.btn-accent` (Open inbox) and `.link-accent` |
 | `--r-sm` `--r` `--r-lg` `--r-xl` | 8 / 12 / 18 / 26px | | radii |
 | `--fast` `--mid` | 140ms / 240ms | | motion |
 
@@ -38,7 +40,7 @@ Always build new screens from these so everything matches:
 - `Dialog` (native dialog, bottom sheet on phones) and `useFeedback()` → `toast()` and
   `confirm()`. Confirm before deleting, removing people, sending to a client, signing out.
 - `Status` pill (all status words and colors live in `STATUS_LABEL`/`STATUS_TONE` in `bits.tsx`),
-  `Avatar` (tone 0–7 + online dot), `Empty`, `Spinner`, `Problem`, `Loaded` (loading → error →
+  `Avatar` (round; tone 0–7 + online dot; pass `id` + `photo` (avatarAt) to show a profile photo), `Empty`, `Spinner`, `Problem`, `Loaded` (loading → error →
   content), `Tabs`, `Segmented`, `Progress`, `Stars`, `PageHead`, `Back`, `CopyButton`.
 - Layout classes: `.card .card-pad .card-head .card-body`, `.list .list-item`, `.table`,
   `.two-col`, `.form-grid` (`.span-2`), `.toolbar`, `.stack(-sm/-lg)`, `.row(-between)`.

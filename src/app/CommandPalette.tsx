@@ -46,14 +46,12 @@ export function CommandPalette({
             to: `/app/projects/${x.id}`,
             icon: 'folder' as IconName,
           })),
-          ...c.chats
-            .slice(0, 40)
-            .map((x) => ({
-              label: x.title,
-              hint: 'Chat',
-              to: `/app/messages/${x.id}`,
-              icon: 'chat' as IconName,
-            })),
+          ...c.chats.slice(0, 40).map((x) => ({
+            label: x.title,
+            hint: 'Chat',
+            to: `/app/messages/${x.id}`,
+            icon: 'chat' as IconName,
+          })),
         ]),
       )
       .catch(() => setExtra([]))

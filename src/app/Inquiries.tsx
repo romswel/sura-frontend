@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { atLeast, isStaff, useAuth } from '../lib/auth'
 import { del, patch, post, errorText } from '../lib/api'
@@ -26,6 +26,7 @@ import { InquiryWizard } from '../site/InquiryWizard'
 import { useSite } from '../site/Layout'
 import { ChatThread } from './Chat'
 import { Notes } from './Notes'
+import { usePulse } from './Portal'
 
 const PIPELINE: InquiryStatus[] = ['new', 'talking', 'proposal', 'won', 'lost', 'archived']
 
@@ -269,6 +270,12 @@ export function InquiryDetail() {
   const [tab, setTab] = useState<'chat' | 'details'>('chat')
   useTitle(state.data?.inquiry.businessName ?? 'Inquiry')
   const sent = params.get('sent') === '1'
+  // Opening an inquiry marks it read for you, so your +N on the Inquiries tab goes down now.
+  const { refresh: refreshPulse } = usePulse()
+  const loadedId = state.data?.inquiry.id
+  useEffect(() => {
+    if (staff && loadedId) refreshPulse()
+  }, [staff, loadedId, refreshPulse])
 
   return (
     <div className="app-page">
@@ -540,6 +547,7 @@ function TeamControls({ d, reload }: { d: InquiryBundle; reload: () => void }) {
   const navigate = useNavigate()
   const i = d.inquiry
   const team = useLoad<{ people: Person[] }>('/people?role=staff')
+  const pulse = usePulse()
   const [convertOpen, setConvertOpen] = useState(false)
   const [name, setName] = useState(i.businessName ?? i.name)
 
@@ -547,6 +555,8 @@ function TeamControls({ d, reload }: { d: InquiryBundle; reload: () => void }) {
     try {
       await patch(`/inquiries/${i.id}`, body)
       reload()
+      pulse.refresh() // the Inquiries badge counts new ones
+
       toast(msg)
     } catch (err) {
       toast(errorText(err), 'bad')

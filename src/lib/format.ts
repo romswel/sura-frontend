@@ -78,3 +78,10 @@ export const plural = (n: number, word: string, many = `${word}s`) =>
 export function online(lastSeen: number | null | undefined) {
   return Boolean(lastSeen && Date.now() - lastSeen < 15 * MIN)
 }
+
+/** The name to show in the app: the nickname if they picked one, else their first name. */
+export const shownName = (u: { name: string; nickname?: string | null }) =>
+  u.nickname?.trim() || u.name.split(' ')[0] || u.name
+
+/** Where a profile photo lives. `v` changes on every upload so the browser can cache it. */
+export const photoUrl = (id: string, avatarAt: number) => `/api/auth/avatar/${id}?v=${avatarAt}`

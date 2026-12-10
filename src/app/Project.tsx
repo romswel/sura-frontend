@@ -133,7 +133,14 @@ export function ProjectPage() {
                 </div>
                 <div className="avatars" aria-label="People on this project">
                   {b.members.slice(0, 5).map((m) => (
-                    <Avatar key={m.id} name={m.name} tone={m.tone} size={34} />
+                    <Avatar
+                      key={m.id}
+                      name={m.name}
+                      tone={m.tone}
+                      id={m.id}
+                      photo={m.avatarAt}
+                      size={34}
+                    />
                   ))}
                 </div>
               </header>
@@ -329,7 +336,7 @@ function Overview({ b, reload, goto }: TabProps & { goto: (t: Tab) => void }) {
           <div className="list">
             {b.members.map((m) => (
               <div key={m.id} className="list-item">
-                <Avatar name={m.name} tone={m.tone} size={32} />
+                <Avatar name={m.name} tone={m.tone} id={m.id} photo={m.avatarAt} size={32} />
                 <div className="grow">
                   <div className="list-title">{m.name}</div>
                   <div className="list-sub">
@@ -708,7 +715,7 @@ function People({ b, reload }: TabProps) {
         <div className="list">
           {b.members.map((m) => (
             <div key={m.id} className="list-item">
-              <Avatar name={m.name} tone={m.tone} size={34} />
+              <Avatar name={m.name} tone={m.tone} id={m.id} photo={m.avatarAt} size={34} />
               <div className="grow">
                 <div className="list-title">{m.name}</div>
                 <div className="list-sub break">{m.email}</div>

@@ -395,7 +395,13 @@ export function ChatThread({
                       className={`msg ${mine ? 'mine' : ''} ${grouped ? 'grouped' : ''} ${m.pending ? 'pending' : ''} ${m.failed ? 'failed' : ''}`}
                     >
                       {!mine && !grouped ? (
-                        <Avatar name={m.senderName ?? '?'} tone={m.senderTone} size={30} />
+                        <Avatar
+                          name={m.senderName ?? '?'}
+                          tone={m.senderTone}
+                          id={m.senderId ?? undefined}
+                          photo={m.senderAvatarAt}
+                          size={30}
+                        />
                       ) : (
                         !mine && <span className="msg-gap" />
                       )}
@@ -642,7 +648,14 @@ function ChatPeople({
         <div className="list people-list">
           {meta.people.map((p) => (
             <div key={p.id} className="list-item">
-              <Avatar name={p.name} tone={p.tone} size={32} lastSeen={p.lastSeenAt} />
+              <Avatar
+                name={p.name}
+                tone={p.tone}
+                id={p.id}
+                photo={p.avatarAt}
+                size={32}
+                lastSeen={p.lastSeenAt}
+              />
               <div className="grow">
                 <div className="list-title">
                   {p.name}
@@ -800,7 +813,14 @@ function NewChat({ open, onClose }: { open: boolean; onClose: () => void }) {
                         )
                       }
                     />
-                    <Avatar name={p.name} tone={p.tone} size={30} lastSeen={p.lastSeenAt} />
+                    <Avatar
+                      name={p.name}
+                      tone={p.tone}
+                      id={p.id}
+                      photo={p.avatarAt}
+                      size={30}
+                      lastSeen={p.lastSeenAt}
+                    />
                     <span className="grow">
                       <span className="list-title">{p.name}</span>
                       <br />
@@ -991,7 +1011,16 @@ export function Messages() {
 function ChatIcon({ c }: { c: ChatSummary }) {
   if (c.kind === 'direct' && c.members.length) {
     const other = c.members.find((m) => m.name === c.title) ?? c.members[0]!
-    return <Avatar name={other.name} tone={other.tone} size={40} lastSeen={other.lastSeenAt} />
+    return (
+      <Avatar
+        name={other.name}
+        tone={other.tone}
+        id={other.id}
+        photo={other.avatarAt}
+        size={40}
+        lastSeen={other.lastSeenAt}
+      />
+    )
   }
   const icon =
     c.kind === 'group'

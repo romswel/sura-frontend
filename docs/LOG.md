@@ -2,6 +2,28 @@
 
 Newest on top. 3–8 lines per entry: what changed, what was checked, what's still open.
 
+## 2026-12-11 · Sidebar badges per account
+
+- Inquiries tab: +N = open inquiries (new/talking/proposal) you haven't opened yet, per account
+  (`inquiry_reads`, migration 0004; opening an inquiry marks it read for you only). Orange dot =
+  any open inquiry. Messages: +N and dot = your unread chats (already per account).
+- Badges show +1…+99 (capped). Icons-only sidebar shows the dot only. Sidebar is resizable and
+  snaps to icons below 150px (`SideResizer.tsx`, saved in localStorage).
+- Checked with two team accounts against a throwaway API: owner opens it → owner +1 gone, dot
+  stays; teammate still +1. Pulse + driver tests pass.
+
+## 2026-12-10 · Portal dashboard redesign, profile photo and nickname
+
+- Home (team view): six stat tiles with a short hint each, then three columns: My tasks,
+  Projects in progress, Recent inquiries + Activity. Empty states say what comes next.
+- Sidebar: orange marks the page you're on and new counts; a profile chip at the bottom (admins
+  go to Team → Edit your profile, others to Settings). Open inbox is the blue button.
+- Team → Edit profile (your own card): add/change/remove a photo and set a nickname. The
+  nickname replaces your first name in the greeting, sidebar and account menu.
+- API: migration 0003 (users.nickname, users.avatar_at, user_avatars table),
+  PUT/DELETE /api/auth/me/avatar, GET /api/auth/avatar/:id. New API test passes (32/32).
+- Checked dark and light at 1344 wide against a throwaway API. Still open: Updates post at release.
+
 ## 2026-12-09 · Released v1.2
 
 - Pushed e5ef931 (scroll reveals + watermark). Pages build is live: new CSS served,

@@ -2,7 +2,7 @@
 
 .portal {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: var(--side-w, 248px) minmax(0, 1fr);
   min-height: 100vh;
 }
 .portal-side {
@@ -1628,4 +1628,372 @@
 }
 .list-item.pick:hover {
   background: var(--hover);
+}
+
+/* ---- Portal look: accent sidebar, profile chip, dashboard grid -------------------------- */
+
+.role-chip {
+  border-color: var(--accent-line);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.side-link {
+  position: relative;
+}
+.side-link.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  box-shadow: none;
+}
+.side-link.active::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+.side-badge {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.side-title {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.side-bottom {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.side-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background var(--fast);
+}
+.side-me > svg {
+  color: var(--text-3);
+}
+.side-me:hover {
+  background: var(--hover);
+}
+
+.btn-accent {
+  --btn-bg: var(--blue);
+  --btn-fg: var(--on-blue);
+  --btn-line: transparent;
+}
+.btn-accent:hover:not(:disabled) {
+  --btn-bg: var(--blue-hover);
+  --btn-line: transparent;
+}
+.link-accent {
+  color: var(--blue);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.link-accent:hover {
+  text-decoration: underline;
+}
+
+.dash-head {
+  align-items: flex-end;
+}
+.dash-date {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.dash-head h1 {
+  font-size: clamp(26px, 3vw, 32px);
+}
+.dash-lead {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.tiles {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+.tile {
+  gap: 3px;
+  padding: 16px 16px 14px;
+  transition: border-color var(--fast);
+}
+.tile:hover {
+  border-color: var(--line-3);
+}
+.tile-value {
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.tile-label {
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 500;
+}
+.tile-hint {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.tile-accent .tile-value {
+  color: var(--accent);
+}
+@media (max-width: 1200px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.dash-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+}
+.dash-side {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.dash-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 18px 18px;
+}
+.dash-empty .empty-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin-bottom: 8px;
+}
+.dash-empty .empty-icon svg {
+  width: 34px;
+  height: 34px;
+}
+.dash-tip {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: 13.5px;
+}
+.dash-project .project-progress {
+  margin-top: 8px;
+}
+@media (max-width: 1100px) {
+  .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dash-side {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .dash-grid,
+  .dash-side {
+    grid-template-columns: 1fr;
+  }
+  .dash-card {
+    min-height: 0;
+  }
+}
+
+.inq-cards {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 16px;
+}
+.inq-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: 13.5px;
+  transition: border-color var(--fast);
+}
+.inq-card:hover {
+  border-color: var(--line-3);
+}
+.inq-card .faint {
+  font-size: 12.5px;
+}
+.inq-meta {
+  gap: 8px;
+}
+.ref-chip {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.feed li:not(:first-child) .feed-dot {
+  background: var(--ok);
+}
+
+.profile-photo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+/* Activity on Home: about half its natural height, scrolls inside the card. */
+.dash-feed {
+  max-height: 230px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-3) transparent;
+}
+.dash-side .empty {
+  padding: 22px 20px;
+}
+@media (max-width: 760px) {
+  .dash-feed {
+    max-height: 300px;
+  }
+}
+
+/* Sidebar resize handle (desktop only; phones use the drawer). */
+.side-resizer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--side-w, 248px) - 4px);
+  z-index: 30;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.side-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background var(--fast);
+}
+.side-resizer:hover::after,
+.side-resizer:focus-visible::after,
+.side-resizer.on::after {
+  background: var(--accent);
+}
+.side-resizing,
+.side-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+@media (max-width: 900px) {
+  .side-resizer {
+    display: none;
+  }
+}
+
+/* Icons-only sidebar (dragged narrow). Labels hide; tooltips carry the names. */
+.side-collapsed .portal-brand {
+  justify-content: center;
+  padding: 0;
+}
+.side-collapsed .brand-word,
+.side-collapsed .role-chip,
+.side-collapsed .side-link > span:not(.side-badge):not(.side-icon),
+.side-collapsed .side-me > .grow,
+.side-collapsed .side-me > svg {
+  display: none;
+}
+.side-collapsed .side-nav {
+  padding: 4px 10px 16px;
+}
+.side-collapsed .side-title {
+  height: 0;
+  padding: 0;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.side-collapsed .side-link,
+.side-collapsed .side-me {
+  justify-content: center;
+  padding: 0;
+}
+.side-collapsed .side-me {
+  height: 44px;
+  background: none;
+  box-shadow: none;
+}
+.side-collapsed .side-link.active::before {
+  left: -10px;
+}
+.side-collapsed .side-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 16px;
+}
+.side-collapsed .btn-block {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  margin: 0 auto 8px;
+  font-size: 0;
+}
+.side-collapsed .btn-block svg {
+  flex: none;
+}
+
+/* Orange dot on a sidebar icon when there's something new (Inquiries, Messages). */
+.side-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.side-dot {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg-soft);
+}
+/* Icons only: the dot says it all, so the number hides (the tooltip still names the page). */
+.side-collapsed .side-badge {
+  display: none;
 }

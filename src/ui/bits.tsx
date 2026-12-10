@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { Link } from 'react-router'
 import { Icon, type IconName } from './Icon'
-import { initials, online } from '../lib/format'
+import { initials, online, photoUrl } from '../lib/format'
 
 // Small building blocks used everywhere. Keep new UI made from these so it all matches.
 
@@ -390,19 +390,28 @@ export function Avatar({
   tone = 0,
   size = 32,
   lastSeen,
+  id,
+  photo,
+  src,
 }: {
   name: string
   tone?: number
   size?: number
   lastSeen?: number | null
+  /** With `photo` (the account's avatarAt), shows their profile photo instead of initials. */
+  id?: string
+  photo?: number | null
+  /** A picture to show right now, e.g. one picked but not saved yet. */
+  src?: string | null
 }) {
+  const url = src ?? (id && photo ? photoUrl(id, photo) : null)
   return (
     <span
-      className={`avatar tone-${tone % 8}`}
+      className={`avatar tone-${tone % 8} ${url ? 'avatar-photo' : ''}`}
       style={{ '--size': `${size}px` } as React.CSSProperties}
       aria-hidden="true"
     >
-      {initials(name)}
+      {url ? <img src={url} alt="" loading="lazy" /> : initials(name)}
       {lastSeen !== undefined && online(lastSeen) && <span className="avatar-dot" />}
     </span>
   )

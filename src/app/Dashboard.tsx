@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { isStaff, useAuth } from '../lib/auth'
 import { post, errorText } from '../lib/api'
 import { useLoad, useTitle } from '../lib/hooks'
-import { ago, due } from '../lib/format'
+import { ago, dateShort, due, shownName } from '../lib/format'
 import type { Activity, Inquiry, Project, Task, Template } from '../lib/types'
 import { Empty, Loaded, Progress, Status } from '../ui/bits'
 import { Icon, type IconName } from '../ui/Icon'
@@ -51,18 +51,18 @@ export function Dashboard() {
   const state = useLoad<ClientHome | TeamHome>('/me/home')
   return (
     <div className="app-page">
-      <header className="page-head">
+      <header className="page-head dash-head">
         <div>
-          <p className="kicker">
+          <p className="kicker dash-date">
             {new Date().toLocaleDateString(undefined, {
               weekday: 'long',
-              month: 'long',
+              month: 'short',
               day: 'numeric',
+              year: 'numeric',
             })}
           </p>
-          <h1>
-            {hello()}, {user!.name.split(' ')[0]}
-          </h1>
+          <h1>Welcome back, {shownName(user!)}</h1>
+          <p className="muted dash-lead">{hello()}. Here’s what needs your attention today.</p>
         </div>
         {isStaff(user) ? (
           <div className="page-actions">
@@ -70,7 +70,8 @@ export function Dashboard() {
               <Icon name="plus" size={16} />
               New project
             </Link>
-            <Link to="/app/inquiries" className="btn btn-primary">
+            <Link to="/app/inquiries" className="btn btn-accent">
+              <Icon name="mail" size={16} />
               Open inbox
             </Link>
           </div>
@@ -268,47 +269,73 @@ export function ProjectCard({ p }: { p: Project }) {
 
 function Tile({
   label,
+  hint,
   value,
   to,
   tone,
 }: {
   label: string
+  hint: string
   value: number
   to: string
-  tone?: 'warn' | 'bad'
+  tone?: 'accent' | 'bad'
 }) {
   return (
     <Link to={to} className={`tile card ${tone && value ? `tile-${tone}` : ''}`}>
       <span className="tile-value">{value}</span>
       <span className="tile-label">{label}</span>
+      <span className="tile-hint">{hint}</span>
     </Link>
   )
 }
 
 function TeamDashboard({ d }: { d: TeamHome }) {
   const c = d.counts
+  const n = (v: number | undefined) => v ?? 0
   return (
     <div className="dash">
       <div className="tiles">
         <Tile
           label="New inquiries"
-          value={c.new_inquiries ?? 0}
+          hint={n(c.new_inquiries) ? 'Waiting for a first reply' : 'Nothing new'}
+          value={n(c.new_inquiries)}
           to="/app/inquiries?status=new"
-          tone="warn"
+          tone="accent"
         />
-        <Tile label="Open inquiries" value={c.open_inquiries ?? 0} to="/app/inquiries" />
-        <Tile label="Active projects" value={c.active_projects ?? 0} to="/app/projects" />
-        <Tile label="My open tasks" value={c.my_open_tasks ?? 0} to="/app/tasks" />
-        <Tile label="My overdue" value={c.my_overdue ?? 0} to="/app/tasks" tone="bad" />
-        <Tile label="Clients" value={c.clients ?? 0} to="/app/clients" />
+        <Tile
+          label="Open inquiries"
+          hint="Still being talked through"
+          value={n(c.open_inquiries)}
+          to="/app/inquiries"
+        />
+        <Tile
+          label="Active projects"
+          hint="Not launched yet"
+          value={n(c.active_projects)}
+          to="/app/projects"
+        />
+        <Tile
+          label="My open tasks"
+          hint="Assigned to you"
+          value={n(c.my_open_tasks)}
+          to="/app/tasks"
+        />
+        <Tile
+          label="Overdue tasks"
+          hint={n(c.my_overdue) ? 'Past their due date' : 'All on time'}
+          value={n(c.my_overdue)}
+          to="/app/tasks"
+          tone="bad"
+        />
+        <Tile label="Clients" hint="Client accounts" value={n(c.clients)} to="/app/clients" />
       </div>
 
-      <div className="dash-cols">
-        <section className="card">
+      <div className="dash-grid">
+        <section className="card dash-card">
           <div className="card-head">
             <h2>My tasks</h2>
-            <Link to="/app/tasks" className="btn btn-sm btn-ghost">
-              All
+            <Link to="/app/tasks" className="btn btn-sm">
+              View all ({d.myTasks.length})
             </Link>
           </div>
           {d.myTasks.length ? (
@@ -338,91 +365,141 @@ function TeamDashboard({ d }: { d: TeamHome }) {
               })}
             </div>
           ) : (
-            <Empty icon="check" title="Nothing assigned to you" />
+            <div className="dash-empty">
+              <Empty icon="check" title="All tasks done">
+                Nothing is assigned to you right now. Take a breather or start something new.
+              </Empty>
+            </div>
           )}
         </section>
 
-        <section className="card">
+        <section className="card dash-card">
           <div className="card-head">
-            <h2>New inquiries</h2>
-            <Link to="/app/inquiries?status=new" className="btn btn-sm btn-ghost">
-              Inbox
+            <h2>Projects in progress</h2>
+            <Link to="/app/projects?new=1" className="btn btn-sm">
+              <Icon name="plus" size={14} />
+              Add project
             </Link>
           </div>
-          {d.newInquiries.length ? (
+          {d.projects.length ? (
             <div className="list">
-              {d.newInquiries.map((i) => (
-                <Link key={i.id} to={`/app/inquiries/${i.id}`} className="list-item">
-                  <div className="grow">
-                    <div className="list-title">{i.businessName ?? i.name}</div>
-                    <div className="list-sub">
-                      {i.source === 'question' ? 'Question' : (i.websiteKind ?? 'Project')} ·{' '}
-                      {ago(i.createdAt)}
+              {d.projects.map((p) => {
+                const dd = due(p.dueDate)
+                return (
+                  <Link key={p.id} to={`/app/projects/${p.id}`} className="list-item dash-project">
+                    <div className="grow">
+                      <div className="row-between">
+                        <span className="list-title">{p.name}</span>
+                        <Status value={p.status} />
+                      </div>
+                      <div className="list-sub">
+                        {p.clientCompany || p.clientName || 'No client yet'}
+                        {dd && (
+                          <span className={dd.overdue ? 'text-bad' : ''}> · due {dd.label}</span>
+                        )}
+                      </div>
+                      <div className="project-progress">
+                        <Progress value={p.progress} />
+                        <span className="mono faint">{p.progress}%</span>
+                      </div>
                     </div>
-                  </div>
-                  <span className="mono faint">{i.ref}</span>
-                </Link>
-              ))}
+                  </Link>
+                )
+              })}
             </div>
           ) : (
-            <Empty icon="inbox" title="Inbox is clear" />
-          )}
-          {d.followUps.length > 0 && (
-            <>
-              <div className="card-head card-subhead">
-                <h3>Follow up today</h3>
+            <div className="dash-empty">
+              <Empty icon="folder" title="No active projects yet">
+                Create a project to keep its milestones, tasks and client feedback in one place.
+              </Empty>
+              <div className="dash-tip">
+                <div className="row-between">
+                  <strong>Start from a template</strong>
+                  <Link to="/app/templates" className="btn btn-sm">
+                    Explore templates
+                  </Link>
+                </div>
+                <p className="faint">
+                  Pick a template, then turn a won inquiry into a project from its page.
+                </p>
               </div>
-              <div className="list">
+            </div>
+          )}
+        </section>
+
+        <div className="dash-side">
+          <section className="card">
+            <div className="card-head">
+              <h2>Recent inquiries</h2>
+              <Link to="/app/inquiries" className="link-accent">
+                Inbox
+              </Link>
+            </div>
+            {d.newInquiries.length || d.followUps.length ? (
+              <div className="inq-cards">
+                {d.newInquiries.map((i) => (
+                  <Link key={i.id} to={`/app/inquiries/${i.id}`} className="inq-card">
+                    <div className="row-between">
+                      <span className="list-title">
+                        {i.source === 'question' ? 'Question' : (i.websiteKind ?? 'Project')}
+                        {' — '}
+                        {i.name}
+                      </span>
+                      <Status value={i.status} />
+                    </div>
+                    <div className="row inq-meta">
+                      <span className="ref-chip">{i.ref}</span>
+                      <span className="faint">{dateShort(i.createdAt)}</span>
+                    </div>
+                    <div className="row-between faint">
+                      <span>{i.businessName ?? i.email}</span>
+                      <span>Needs a reply</span>
+                    </div>
+                  </Link>
+                ))}
                 {d.followUps.map((i) => (
-                  <Link key={i.id} to={`/app/inquiries/${i.id}`} className="list-item">
-                    <Icon name="clock" size={16} />
-                    <span className="grow list-title">{i.businessName ?? i.name}</span>
-                    <Status value={i.status} />
+                  <Link key={i.id} to={`/app/inquiries/${i.id}`} className="inq-card">
+                    <div className="row-between">
+                      <span className="list-title">{i.businessName ?? i.name}</span>
+                      <Status value={i.status} />
+                    </div>
+                    <div className="row inq-meta">
+                      <span className="ref-chip">{i.ref}</span>
+                      <span className="faint row">
+                        <Icon name="clock" size={13} /> Follow up today
+                      </span>
+                    </div>
                   </Link>
                 ))}
               </div>
-            </>
-          )}
-        </section>
-      </div>
+            ) : (
+              <Empty icon="inbox" title="Inbox is clear" />
+            )}
+          </section>
 
-      <div className="dash-cols">
-        <section>
-          <h2 className="dash-title">Projects in progress</h2>
-          {d.projects.length ? (
-            <div className="project-cards">
-              {d.projects.map((p) => (
-                <ProjectCard key={p.id} p={p} />
-              ))}
+          <section className="card">
+            <div className="card-head">
+              <h2>Activity</h2>
             </div>
-          ) : (
-            <div className="card">
-              <Empty icon="folder" title="No active projects" />
-            </div>
-          )}
-        </section>
-        <section className="card">
-          <div className="card-head">
-            <h2>Recent activity</h2>
-          </div>
-          {d.activity.length ? (
-            <ul className="feed">
-              {d.activity.map((a) => (
-                <li key={a.id}>
-                  <span className="feed-dot" />
-                  <div>
-                    <p>{a.text}</p>
-                    <Link to={`/app/projects/${a.projectId}`} className="faint">
-                      {a.projectName} · {ago(a.createdAt)}
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty icon="list" title="Nothing yet" />
-          )}
-        </section>
+            {d.activity.length ? (
+              <ul className="feed dash-feed" tabIndex={0} aria-label="Recent activity">
+                {d.activity.map((a) => (
+                  <li key={a.id}>
+                    <span className="feed-dot" />
+                    <div>
+                      <p>{a.text}</p>
+                      <Link to={`/app/projects/${a.projectId}`} className="faint">
+                        {a.projectName} · {ago(a.createdAt)}
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty icon="list" title="Nothing yet" />
+            )}
+          </section>
+        </div>
       </div>
     </div>
   )
