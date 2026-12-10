@@ -40,20 +40,25 @@ Signed-in area `/app`:
 
 ## Live status
 
-- Website on Cloudflare Pages: https://sura-frontend-3wf.pages.dev (v1.2 live 2026-12-09;
+- Heads-up: a local `npm run dev` in sura-backend with `DATABASE_URL` in `.env` runs against the
+  LIVE database and applies new migrations on start (0003/0004 went live this way).
+
+- Website on Cloudflare Pages: https://sura-frontend-3wf.pages.dev (v1.3 live 2026-12-11;
   `/api` reaches the Worker through the `API` service binding in `wrangler.toml`).
-- API on Cloudflare Workers: https://sura-backend.reedleylopez.workers.dev (v1.0.1 deployed
-  2026-12-01). Secrets set: `DATABASE_URL`, `VAULT_KEY`, `SETUP_TOKEN`. Pushing main also
+- API on Cloudflare Workers: https://sura-backend.reedleylopez.workers.dev (v1.3 deployed
+  2026-12-11 by pushing main). Secrets set: `DATABASE_URL`, `VAULT_KEY`, `SETUP_TOKEN`. Pushing main also
   redeploys through Workers Builds.
 - Owner account: not created yet. Open `/setup` with the `SETUP_TOKEN` from
   `sura-backend/.env`, then delete that secret (`npx wrangler secret delete SETUP_TOKEN`).
 - Updates page: "Sura is open" (announcement, pinned), "Version 1.0: the new Sura" (full
-  changelog) and "Small fixes after launch" (v1.0.1). Sources in `sura-backend/updates/`.
+  changelog) "Small fixes after launch" (v1.0.1), v1.1, v1.2 and "Profile photos and a tidier account
+  area" (v1.3). Sources in `sura-backend/updates/`.
 - Sign-ups are limited to 8 per hour per address. Live testing from one computer hits it fast;
   clear `rate_limits` after cleaning up `live-check-` data.
 - Database: **Supabase (Postgres 17)**, project `kftkfcnofwnyfjvucmgi`, region ap-northeast-1
   (Tokyo), Transaction pooler. Keys and `DATABASE_URL` are in `sura-backend/.env` (ignored by
-  Git). **Tables created 2026-12-01** (migrations 0001, 0002): 32 tables, RLS on for all, no
+  Git). **Tables created 2026-12-01** (migrations 0001, 0002; 0003 profile photos and 0004
+  inquiry reads applied 2026-12-11): 32 tables, RLS on for all, no
   public grants, publishable key gets "permission denied". Starting content is in; no accounts
   yet. A full write check (sign-up → project → vault → quote) passed live and was cleaned up.
 - No email provider. Password resets and invites are one-time links the team copies and sends.

@@ -2,6 +2,16 @@
 
 Newest on top. 3–8 lines per entry: what changed, what was checked, what's still open.
 
+## 2026-12-11 · Released v1.3
+
+- Pushed sura-backend c54124c and sura-frontend 6f15eb8. Migrations 0003 and 0004 were already
+  on Supabase (applied by a local dev API started with the live `DATABASE_URL`); checked tables
+  and columns exist. Worker answered new routes 20/20; Pages served the new CSS; /api/health,
+  home, templates, login and /app load. Updates post version-1-3 published.
+- Before: backend 32/32 tests + Worker dry run; frontend lint/typecheck/build + 8/8 e2e (in a
+  clean copy: the untracked src/pages, src/components, src/auth folders break tsc locally).
+- Not done: signed-in check on the live site (a live-check account would notify the team).
+
 ## 2026-12-11 · Sidebar badges per account
 
 - Inquiries tab: +N = open inquiries (new/talking/proposal) you haven't opened yet, per account
